@@ -12,6 +12,7 @@ class _CurrencyField extends _NumberField {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     List<TextInputFormatter>? inputFormatters,
   }) : super(
          decoration: decoration.prefixText == null && decoration.prefix == null
@@ -373,6 +374,7 @@ class _MaskField extends _TextField {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     super.keyboardType,
     super.textInputAction,
     List<TextInputFormatter>? inputFormatters,

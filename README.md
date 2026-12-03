@@ -205,7 +205,8 @@ synchronize the fields. Keep the form instance outside `build()` to retain edits
 | `Field.widget()` | — | Ordinary content excluded from validation and values |
 
 Input factories accept an exact model input name as the first argument, plus
-`label`, `decoration`, `enabled`, `hidden`, `readOnly`, and typed `dummyValue`.
+`label`, `decoration`, `enabled`, `hidden`, `readOnly`, typed `dummyValue`, and
+typed `onChanged` (`ValueChanged<T?>?`).
 Labels never change submitted keys. Text labels default to the supplied
 decoration's label, or the input name; an explicit
 `label` takes precedence. Checkbox labels appear as the checkbox title.
@@ -459,8 +460,8 @@ no autofill.
 Initialization runs once per model instance before the generated controls mount,
 including hidden, disabled, and read-only inputs. It merges dummy values into
 the complete model map and calls your existing `save()` once, which may mark all
-inputs dirty according to your implementation. It does not invoke `onChanged`,
-`onFailure`, or `onSubmit`. Model validators still apply to the resulting values.
+inputs dirty according to your implementation. It does not invoke field or form
+`onChanged`, `onFailure`, or `onSubmit`. Model validators still apply to the resulting values.
 The widget re-evaluates conditions after this save so visibility reflects the
 seeded model immediately.
 
@@ -482,8 +483,11 @@ error reporting and the button is restored. Use `submitLabel` or
 
 `onFailure` receives a field-name-to-message map after failed explicit validation
 or submission, including numeric conversion errors. Callback maps are
-unmodifiable. `onChanged(fieldName, typedValue)` runs after saving; on an invalid
-numeric draft it reports the model's last accepted value.
+unmodifiable. Each input factory also accepts a typed `onChanged(typedValue)`
+callback (`ValueChanged<T?>?`) that runs after saving and before the form-level
+`onChanged(fieldName, typedValue)`; on an invalid numeric draft both report the
+model's last accepted value, and any sibling model updates saved inside either
+callback synchronize to the mounted controls automatically.
 
 Omit `onSubmit` to omit the button. An external action can give the widget a
 `GlobalKey<FormWidgetState>` and call
