@@ -10,16 +10,15 @@ void main() {
     'date picker uses the Material UI host and preserves cancellation',
     (tester) async {
       final date = DateTime(2026, 10, 2);
-      final form = FormattedForm([
-        InputEntity<DateTime>.pure(field: 'date', value: date),
-      ]);
+      final dateInput = InputEntity<DateTime>.pure(field: 'date', value: date);
+      final form = FormattedForm([dateInput]);
       await tester.pumpWidget(
         host(
           TestFormWidget(
             form: form,
             declarations: [
               Field.date(
-                'date',
+                dateInput,
                 firstDate: DateTime(2026),
                 lastDate: DateTime(2027),
               ),
@@ -45,16 +44,18 @@ void main() {
       start: DateTime(2026, 10, 2),
       end: DateTime(2026, 10, 4),
     );
-    final form = FormattedForm([
-      InputEntity<DateTimeRange>.pure(field: 'range', value: range),
-    ]);
+    final rangeInput = InputEntity<DateTimeRange>.pure(
+      field: 'range',
+      value: range,
+    );
+    final form = FormattedForm([rangeInput]);
     await tester.pumpWidget(
       host(
         TestFormWidget(
           form: form,
           declarations: [
             Field.dateRange(
-              'range',
+              rangeInput,
               firstDate: DateTime(2026),
               lastDate: DateTime(2027),
             ),

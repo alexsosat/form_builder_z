@@ -54,44 +54,54 @@ class LegacyForm extends FormEntity {
 }
 
 class TextPresentationForm extends FormEntity {
-  TextPresentationForm()
-    : _inputs = [
-        for (final name in ['User Email', 'password', 'bio', 'plain'])
-          InputEntity<String>.pure(field: name),
-      ];
+  TextPresentationForm();
 
-  List<InputEntity<String>> _inputs;
+  InputEntity<String> userEmail = const InputEntity<String>.pure(
+    field: 'User Email',
+  );
+  InputEntity<String> password = const InputEntity<String>.pure(
+    field: 'password',
+  );
+  InputEntity<String> bio = const InputEntity<String>.pure(field: 'bio');
+  InputEntity<String> plain = const InputEntity<String>.pure(field: 'plain');
 
   @override
-  List<InputEntity> get inputs => _inputs;
+  List<InputEntity> get inputs => [userEmail, password, bio, plain];
 
   @override
   void save(Map<String, dynamic> values) {
-    _inputs = [
-      for (final input in _inputs)
-        input.dirty(value: values[input.field] as String?),
-    ];
+    userEmail = userEmail.dirty(value: values['User Email'] as String?);
+    password = password.dirty(value: values['password'] as String?);
+    bio = bio.dirty(value: values['bio'] as String?);
+    plain = plain.dirty(value: values['plain'] as String?);
   }
 }
 
-List<Object> definitions() => [
-  Field.text('name', decoration: const InputDecoration(labelText: 'Name')),
+List<Object> definitions(LegacyForm form) => [
+  Field.text(
+    form.nameInput,
+    decoration: const InputDecoration(labelText: 'Name'),
+  ),
   Field.number(
-    'number',
+    form.number,
     decoration: const InputDecoration(labelText: 'Number'),
   ),
-  Field.checkbox('checkbox', title: const Text('Agree')),
-  Field.date('date'),
-  Field.dateRange('range', firstDate: DateTime(2020), lastDate: DateTime(2030)),
+  Field.checkbox(form.checkbox, title: const Text('Agree')),
+  Field.date(form.date),
+  Field.dateRange(
+    form.range,
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+  ),
   Field.dropdown<int>(
-    'choice',
+    form.choice,
     items: const [
       DropdownMenuItem(value: 1, child: Text('One')),
       DropdownMenuItem(value: 2, child: Text('Two')),
     ],
   ),
   Field.builder<Uint8List>(
-    'file',
+    form.file,
     builder: (context, state) => TextButton(
       onPressed: state.enabled
           ? () => state.didChange(Uint8List.fromList([1, 2]))
@@ -137,17 +147,17 @@ class _DependentCallbackFormWidget extends FormWidget<LegacyForm> {
 
   @override
   List<Object> fields() => [
-    Field.text('name', hidden: form.choice.value != 2),
-    Field.number('number', onChanged: (_) => onNumberChanged()),
-    Field.checkbox('checkbox'),
-    Field.date('date'),
+    Field.text(form.nameInput, hidden: form.choice.value != 2),
+    Field.number(form.number, onChanged: (_) => onNumberChanged()),
+    Field.checkbox(form.checkbox),
+    Field.date(form.date),
     Field.dateRange(
-      'range',
+      form.range,
       firstDate: DateTime(2020),
       lastDate: DateTime(2030),
     ),
     Field.dropdown<int>(
-      'choice',
+      form.choice,
       items: const [
         DropdownMenuItem(value: 1, child: Text('One')),
         DropdownMenuItem(value: 2, child: Text('Two')),
@@ -160,7 +170,7 @@ class _DependentCallbackFormWidget extends FormWidget<LegacyForm> {
         });
       },
     ),
-    Field.builder<Uint8List>('file', builder: (_, __) => const SizedBox()),
+    Field.builder<Uint8List>(form.file, builder: (_, __) => const SizedBox()),
   ];
 }
 
@@ -181,8 +191,21 @@ void main() {
   ) async {
     final form = LegacyForm(name: 'Initial');
     final key = GlobalKey<FormWidgetState>();
+    final declaredFields = definitions(form).cast<Field>().toList();
+    expect(
+      declaredFields.map((field) => field.entity),
+      orderedEquals(form.inputs),
+    );
+    expect(
+      declaredFields.map((field) => field.name),
+      orderedEquals(form.inputs.map((input) => input.field)),
+    );
+    expect(Field.widget(child: const SizedBox()).entity, isNull);
+    expect(Field.widget(child: const SizedBox()).name, isEmpty);
     await tester.pumpWidget(
-      host(TestFormWidget(key: key, form: form, declarations: definitions())),
+      host(
+        TestFormWidget(key: key, form: form, declarations: declaredFields),
+      ),
     );
     expect(find.byType(FormBuilder), findsOneWidget);
     expect(find.byType(FormBuilderTextField), findsNWidgets(2));
@@ -191,6 +214,14 @@ void main() {
     expect(find.byType(FormBuilderDateRangePicker), findsOneWidget);
     expect(find.byType(FormBuilderDropdown<int>), findsOneWidget);
     expect(find.byType(FormBuilderField<Uint8List>), findsOneWidget);
+    for (final input in form.inputs) {
+      final control = find.byKey(ValueKey(input.field));
+      expect(control, findsOneWidget);
+      expect(
+        tester.widget<FormBuilderField>(control).name,
+        input.field,
+      );
+    }
     expect(form.isPure, isTrue);
     expect(form.saves, 0);
     expect(find.text('Initial'), findsOneWidget);
@@ -206,7 +237,7 @@ void main() {
     // Use the previous externally supplied form key contract.
     final keyed = LegacyForm(name: 'Initial', formKey: formKey);
     await tester.pumpWidget(
-      host(TestFormWidget(form: keyed, declarations: definitions())),
+      host(TestFormWidget(form: keyed, declarations: definitions(keyed))),
     );
     await enter(tester, 'name', 'Edited');
     expect(keyed.nameInput.value, 'Edited');
@@ -240,7 +271,9 @@ void main() {
       final form = LegacyForm(name: 'Valid');
       final key = GlobalKey<FormWidgetState>();
       await tester.pumpWidget(
-        host(TestFormWidget(key: key, form: form, declarations: definitions())),
+        host(
+          TestFormWidget(key: key, form: form, declarations: definitions(form)),
+        ),
       );
       await enter(tester, 'number', '4.5');
       await enter(tester, 'number', 'invalid');
@@ -287,8 +320,9 @@ void main() {
   ) async {
     final form = LegacyForm(name: 'Initial');
     final key = GlobalKey<FormWidgetState>();
-    Widget page() =>
-        host(TestFormWidget(key: key, form: form, declarations: definitions()));
+    Widget page() => host(
+      TestFormWidget(key: key, form: form, declarations: definitions(form)),
+    );
     await tester.pumpWidget(page());
     await enter(tester, 'number', 'bad draft');
     final before = form.saves;
@@ -314,7 +348,7 @@ void main() {
       host(
         TestFormWidget(
           form: form,
-          declarations: [Field.text('text')],
+          declarations: [Field.text(form.stringInput)],
           layoutBuilder: (context, fields) =>
               Row(children: [Expanded(child: fields.single)]),
           onSubmit: (_) {
@@ -461,13 +495,14 @@ void main() {
   );
 
   testWidgets('missing layout fields prevent validation', (tester) async {
+    final form = ExampleForm();
     final key = GlobalKey<FormWidgetState>();
     await tester.pumpWidget(
       host(
         TestFormWidget(
           key: key,
-          form: ExampleForm(),
-          declarations: [Field.text('text')],
+          form: form,
+          declarations: [Field.text(form.stringInput)],
           layoutBuilder: (_, fields) => const SizedBox(),
         ),
       ),
@@ -524,7 +559,7 @@ void main() {
     final form = LegacyForm(name: 'Initial');
     final key = GlobalKey<FormWidgetState>();
     List<Object> layout() {
-      final fields = definitions();
+      final fields = definitions(form);
       return [
         [fields[0], fields[1]],
         Field.widget(child: const Divider(key: ValueKey('divider'))),
@@ -582,11 +617,14 @@ void main() {
             key: key,
             form: form,
             declarations: [
-              Field.email('User Email', label: 'Email address'),
-              Field.password('password'),
-              Field.textArea('bio', maxLines: 3),
+              Field.email(
+                form.userEmail,
+                label: const LabelProps(name: 'Email address'),
+              ),
+              Field.password(form.password),
+              Field.textArea(form.bio, maxLines: 3),
               Field.text(
-                'plain',
+                form.plain,
                 decoration: const InputDecoration(labelText: 'Custom label'),
               ),
             ],
@@ -626,10 +664,10 @@ void main() {
     tester,
   ) async {
     final form = LegacyForm(name: 'Valid');
-    final fields = definitions();
+    final fields = definitions(form);
     final first = DateTime(2020);
     final last = DateTime(2030);
-    fields[3] = Field.datetime('date', firstDate: first, lastDate: last);
+    fields[3] = Field.datetime(form.date, firstDate: first, lastDate: last);
     await tester.pumpWidget(
       host(TestFormWidget(form: form, declarations: fields)),
     );
@@ -653,7 +691,7 @@ void main() {
           TestFormWidget(
             key: key,
             form: form,
-            declarations: definitions(),
+            declarations: definitions(form),
             onChanged: (name, value) {
               expect(form.values[name], value);
               expect(form.lastSave!.length, 7);
@@ -701,36 +739,36 @@ void main() {
             onChanged: (name, value) => events.add('form:$name=$value'),
             declarations: [
               Field.text(
-                'name',
+                form.nameInput,
                 onChanged: (String? value) {
                   expect(form.nameInput.value, value);
                   events.add('field:name=$value');
                 },
               ),
               Field.number(
-                'number',
+                form.number,
                 onChanged: (double? value) {
                   expect(form.number.value, value);
                   events.add('field:number=$value');
                 },
               ),
               Field.checkbox(
-                'checkbox',
+                form.checkbox,
                 onChanged: (bool? value) => events.add('field:checkbox=$value'),
               ),
               Field.date(
-                'date',
+                form.date,
                 onChanged: (DateTime? value) => events.add('field:date=$value'),
               ),
               Field.dateRange(
-                'range',
+                form.range,
                 firstDate: DateTime(2020),
                 lastDate: DateTime(2030),
                 onChanged: (DateTimeRange? value) =>
                     events.add('field:range=$value'),
               ),
               Field.dropdown<int>(
-                'choice',
+                form.choice,
                 items: const [
                   DropdownMenuItem(value: 1, child: Text('One')),
                   DropdownMenuItem(value: 2, child: Text('Two')),
@@ -738,7 +776,7 @@ void main() {
                 onChanged: (int? value) => events.add('field:choice=$value'),
               ),
               Field.builder<Uint8List>(
-                'file',
+                form.file,
                 onChanged: (Uint8List? value) =>
                     events.add('field:file=${value?.length}'),
                 builder: (_, state) => TextButton(
@@ -800,20 +838,20 @@ void main() {
             useDummyValues: false,
             declarations: [
               Field.email(
-                'User Email',
+                textForm.userEmail,
                 onChanged: (v) => textEvents.add(('email', v)),
               ),
               Field.password(
-                'password',
+                textForm.password,
                 viewable: true,
                 onChanged: (v) => textEvents.add(('password', v)),
               ),
               Field.textArea(
-                'bio',
+                textForm.bio,
                 onChanged: (v) => textEvents.add(('bio', v)),
               ),
               Field.text(
-                'plain',
+                textForm.plain,
                 onChanged: (v) => textEvents.add(('plain', v)),
               ),
             ],
@@ -840,9 +878,9 @@ void main() {
             form: dtForm,
             useDummyValues: false,
             declarations: [
-              ...definitions()
+              ...definitions(dtForm)
                 ..[3] = Field.datetime(
-                  'date',
+                  dtForm.date,
                   onChanged: (value) => observedDatetime = value,
                 ),
             ],
@@ -865,7 +903,7 @@ void main() {
           form: form,
           declarations: [
             Field.text(
-              'text',
+              form.stringInput,
               dummyValue: 'Seeded',
               onChanged: (value) => calls.add('$tag:$value'),
             ),
@@ -931,8 +969,8 @@ void main() {
     [<Field>[]],
     [
       [
-        Field.text('text'),
-        [Field.text('text')],
+        Field.text(const InputEntity<String>.pure(field: 'text')),
+        [Field.text(const InputEntity<String>.pure(field: 'text'))],
       ],
     ],
     [
@@ -955,7 +993,7 @@ void main() {
         TestFormWidget(
           key: key,
           form: form,
-          declarations: [Field.text('text')],
+          declarations: [Field.text(form.stringInput)],
         ),
       ),
     );
@@ -965,7 +1003,7 @@ void main() {
           key: key,
           form: form,
           declarations: [
-            [Field.text('text')],
+            [Field.text(form.stringInput)],
           ],
         ),
       ),
@@ -995,9 +1033,12 @@ void main() {
 
   for (final fields in <List<Object>>[
     [],
-    [Field.text('missing')],
-    [Field.number('text')],
-    [Field.text('text'), Field.text('text')],
+    [Field.text(const InputEntity<String>.pure(field: 'missing'))],
+    [Field.number(const DoubleInput.pure(field: 'text'))],
+    [
+      Field.text(const InputEntity<String>.pure(field: 'text')),
+      Field.text(const InputEntity<String>.pure(field: 'text')),
+    ],
   ]) {
     testWidgets('rejects invalid definitions $fields', (tester) async {
       await tester.pumpWidget(

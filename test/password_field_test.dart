@@ -51,7 +51,7 @@ void main() {
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
       declarations: [
-        Field.password('password',
+        Field.password(form.password,
             decoration: const InputDecoration(suffixIcon: Icon(Icons.lock))),
       ],
     )));
@@ -70,7 +70,7 @@ void main() {
     var submissions = 0;
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
-      declarations: [Field.password('password', viewable: true)],
+      declarations: [Field.password(form.password, viewable: true)],
       onChanged: (_, value) => changes++,
       onFailure: (_) => failures++,
       onSubmit: (_) => submissions++,
@@ -118,7 +118,7 @@ void main() {
     Widget page() => host(TestFormWidget(
           form: form,
           declarations: [
-            Field.password('password', viewable: true, hidden: hidden),
+            Field.password(form.password, viewable: true, hidden: hidden),
           ],
         ));
     await tester.pumpWidget(page());
@@ -144,9 +144,9 @@ void main() {
     Widget page() => host(TestFormWidget(
           form: form,
           declarations: [
-            Field.password('password',
+            Field.password(form.password,
                 viewable: viewable,
-                label: 'Secret',
+                label: const LabelProps(name: 'Secret'),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.key),
                   suffixIcon: Icon(Icons.lock),
@@ -185,7 +185,7 @@ void main() {
     Widget page(PasswordForm form) => host(TestFormWidget(
           key: key,
           form: form,
-          declarations: [Field.password('password', viewable: true)],
+          declarations: [Field.password(form.password, viewable: true)],
         ));
     await tester.pumpWidget(page(first));
     await togglePassword(tester, 'Show password');
@@ -209,7 +209,7 @@ void main() {
         form: form,
         enabled: formEnabled,
         declarations: [
-          Field.password('password', viewable: true, enabled: fieldEnabled),
+          Field.password(form.password, viewable: true, enabled: fieldEnabled),
         ],
       )));
       final button = tester.widget<IconButton>(find.byType(IconButton));
@@ -227,7 +227,7 @@ void main() {
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
       declarations: [
-        Field.password('password', viewable: true, readOnly: true),
+        Field.password(form.password, viewable: true, readOnly: true),
       ],
     )));
     await togglePassword(tester, 'Show password');
@@ -245,7 +245,7 @@ void main() {
     await tester.pumpWidget(host(TestFormWidget(
       key: key,
       form: form,
-      declarations: [Field.password('password', viewable: true)],
+      declarations: [Field.password(form.password, viewable: true)],
       onFailure: (_) => failures++,
     )));
     expect(key.currentState!.saveAndValidate(), isFalse);

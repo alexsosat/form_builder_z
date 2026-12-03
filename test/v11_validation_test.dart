@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'form_widget_test.dart' show TestFormWidget, host, enter;
 import 'formatted_fields_test.dart' show FormattedForm;
 
-FormattedForm validForm() => FormattedForm([
-  const InputEntity<String>.pure(field: 'name', value: 'Valid'),
-]);
+const _nameInput = InputEntity<String>.pure(field: 'name', value: 'Valid');
+
+FormattedForm validForm() => FormattedForm([_nameInput]);
 
 void main() {
   testWidgets(
@@ -22,7 +22,7 @@ void main() {
             key: key,
             form: form,
             onFailure: failures.add,
-            declarations: [Field.text('name')],
+            declarations: [Field.text(_nameInput)],
           ),
         ),
       );
@@ -54,7 +54,7 @@ void main() {
         TestFormWidget(
           key: key,
           form: form,
-          declarations: [Field.text('name')],
+          declarations: [Field.text(_nameInput)],
         ),
       ),
     );
@@ -77,7 +77,7 @@ void main() {
         TestFormWidget(
           key: key,
           form: form,
-          declarations: [Field.text('name', hidden: hidden)],
+          declarations: [Field.text(_nameInput, hidden: hidden)],
         ),
       );
       await tester.pumpWidget(view(false));
@@ -107,7 +107,7 @@ void main() {
         TestFormWidget(
           form: form,
           onSubmit: (_) => submissions++,
-          declarations: [Field.text('name')],
+          declarations: [Field.text(_nameInput)],
         ),
       ),
     );

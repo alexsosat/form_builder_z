@@ -252,10 +252,10 @@ void main() {
     Widget page() => host(TestFormWidget(
         form: form,
         declarations: [
-          Field.checkbox('hasDetails'),
+          Field.checkbox(form.hasDetails),
           [
-            Field.text('details', hidden: hideDetails),
-            Field.number('amount', hidden: hideAmount)
+            Field.text(form.details, hidden: hideDetails),
+            Field.number(form.amount, hidden: hideAmount)
           ],
           Field.widget(
               child: const SizedBox(height: 10, key: ValueKey('content'))),
@@ -282,18 +282,18 @@ void main() {
     final form = LegacyForm(name: 'Valid');
     var locked = true;
     List<Object> fields() => [
-          Field.text('name'),
-          Field.number('number', readOnly: locked),
-          Field.checkbox('checkbox', readOnly: locked),
-          Field.date('date', readOnly: locked),
-          Field.dateRange('range',
+          Field.text(form.nameInput),
+          Field.number(form.number, readOnly: locked),
+          Field.checkbox(form.checkbox, readOnly: locked),
+          Field.date(form.date, readOnly: locked),
+          Field.dateRange(form.range,
               firstDate: DateTime(2020),
               lastDate: DateTime(2030),
               readOnly: locked),
-          Field.dropdown<int>('choice',
+          Field.dropdown<int>(form.choice,
               items: const [DropdownMenuItem(value: 1, child: Text('One'))],
               readOnly: locked),
-          Field.builder('file',
+          Field.builder(form.file,
               readOnly: locked,
               builder: (context, state) => TextButton(
                     onPressed: state.enabled

@@ -34,8 +34,11 @@ class DummyForm extends FormEntity {
   }
 }
 
-DummyForm emptyName() =>
-    DummyForm([const InputEntity<String>.pure(field: 'name')]);
+const _nameInput = InputEntity<String>.pure(field: 'name');
+const _showInput = InputEntity<bool>.pure(field: 'show');
+const _detailsInput = InputEntity<String>.pure(field: 'details');
+
+DummyForm emptyName() => DummyForm([_nameInput]);
 
 class ConditionalDummyWidget extends FormWidget<DummyForm> {
   const ConditionalDummyWidget({
@@ -46,9 +49,9 @@ class ConditionalDummyWidget extends FormWidget<DummyForm> {
 
   @override
   List<Object> fields() => [
-        Field.checkbox('show', dummyValue: true),
-        Field.text('details',
-            label: 'Conditional details',
+        Field.checkbox(_showInput, dummyValue: true),
+        Field.text(_detailsInput,
+            label: const LabelProps(name: 'Conditional details'),
             dummyValue: 'Ready',
             hidden: form.values['show'] != true),
       ];
@@ -61,16 +64,29 @@ void main() {
     final datetime = DateTime(2026, 1, 2, 12, 30);
     final range = DateTimeRange(start: date, end: DateTime(2026, 1, 3));
     final bytes = Uint8List.fromList([1, 2, 3]);
+    const name = InputEntity<String>.pure(field: 'name');
+    const email = InputEntity<String>.pure(field: 'email');
+    const password = InputEntity<String>.pure(field: 'password');
+    const bio = InputEntity<String>.pure(field: 'bio');
+    const number = DoubleInput.pure(field: 'number', validators: []);
+    const checkbox = InputEntity<bool>.pure(field: 'checkbox');
+    const dateInput = DateTimeInput.pure(field: 'date', validators: []);
+    const datetimeInput = DateTimeInput.pure(field: 'datetime', validators: []);
+    const rangeInput = DateTimeRangeInput.pure(field: 'range');
+    const choice = InputEntity<int>.pure(field: 'choice');
+    const file = Uint8ListInput.pure(field: 'file');
     final form = DummyForm([
-      for (final name in ['name', 'email', 'password', 'bio'])
-        InputEntity<String>.pure(field: name),
-      const DoubleInput.pure(field: 'number', validators: []),
-      const InputEntity<bool>.pure(field: 'checkbox'),
-      const DateTimeInput.pure(field: 'date', validators: []),
-      const DateTimeInput.pure(field: 'datetime', validators: []),
-      const DateTimeRangeInput.pure(field: 'range'),
-      const InputEntity<int>.pure(field: 'choice'),
-      const Uint8ListInput.pure(field: 'file'),
+      name,
+      email,
+      password,
+      bio,
+      number,
+      checkbox,
+      dateInput,
+      datetimeInput,
+      rangeInput,
+      choice,
+      file,
     ]);
     var changes = 0;
     var failures = 0;
@@ -81,23 +97,23 @@ void main() {
       onFailure: (_) => failures++,
       onSubmit: (_) => submissions++,
       declarations: [
-        Field.text('name', dummyValue: 'Alex'),
-        Field.email('email', dummyValue: 'alex@example.com'),
-        Field.password('password', dummyValue: 'secret'),
-        Field.textArea('bio', dummyValue: 'Sample biography'),
-        Field.number('number', dummyValue: 12.5),
-        Field.checkbox('checkbox', dummyValue: true),
-        Field.date('date', dummyValue: date),
-        Field.datetime('datetime', dummyValue: datetime),
-        Field.dateRange('range',
+        Field.text(name, dummyValue: 'Alex'),
+        Field.email(email, dummyValue: 'alex@example.com'),
+        Field.password(password, dummyValue: 'secret'),
+        Field.textArea(bio, dummyValue: 'Sample biography'),
+        Field.number(number, dummyValue: 12.5),
+        Field.checkbox(checkbox, dummyValue: true),
+        Field.date(dateInput, dummyValue: date),
+        Field.datetime(datetimeInput, dummyValue: datetime),
+        Field.dateRange(rangeInput,
             firstDate: DateTime(2020),
             lastDate: DateTime(2030),
             dummyValue: range),
-        Field.dropdown<int>('choice', dummyValue: 2, items: const [
+        Field.dropdown<int>(choice, dummyValue: 2, items: const [
           DropdownMenuItem(value: 1, child: Text('One')),
           DropdownMenuItem(value: 2, child: Text('Two')),
         ]),
-        Field.builder<Uint8List>('file',
+        Field.builder<Uint8List>(file,
             dummyValue: bytes,
             builder: (_, state) => Text('Bytes: ${state.value?.length}')),
       ],
@@ -132,37 +148,55 @@ void main() {
   });
 
   test('empty pure inputs fill while existing and dirty values survive', () {
+    const blank = InputEntity<String>.pure(field: 'blank', value: '  ');
+    const list = InputEntity<List<int>>.pure(field: 'list', value: []);
+    const map = InputEntity<Map<String, int>>.pure(field: 'map', value: {});
+    final bytes = InputEntity<Uint8List>.pure(
+      field: 'bytes',
+      value: Uint8List(0),
+    );
+    const prefilled = InputEntity<String>.pure(
+      field: 'prefilled',
+      value: 'Existing',
+    );
+    const cleared = InputEntity<String>.dirty(
+      field: 'cleared',
+      value: '',
+      validators: [],
+    );
+    const falseBool = BoolInput.pure(field: 'false');
+    const zero = InputEntity<double>.pure(field: 'zero', value: 0);
+    const undeclared = InputEntity<String>.pure(field: 'undeclared');
     final form = DummyForm([
-      const InputEntity<String>.pure(field: 'blank', value: '  '),
-      const InputEntity<List<int>>.pure(field: 'list', value: []),
-      const InputEntity<Map<String, int>>.pure(field: 'map', value: {}),
-      InputEntity<Uint8List>.pure(field: 'bytes', value: Uint8List(0)),
-      const InputEntity<String>.pure(field: 'prefilled', value: 'Existing'),
-      const InputEntity<String>.dirty(
-          field: 'cleared', value: '', validators: []),
-      const BoolInput.pure(field: 'false'),
-      const InputEntity<double>.pure(field: 'zero', value: 0),
-      const InputEntity<String>.pure(field: 'undeclared'),
+      blank,
+      list,
+      map,
+      bytes,
+      prefilled,
+      cleared,
+      falseBool,
+      zero,
+      undeclared,
     ]);
     final initializer = DummyValueInitializer();
     expect(
         initializer.apply(
             form,
             [
-              Field.text('blank', dummyValue: 'Filled'),
-              Field.builder<List<int>>('list',
+              Field.text(blank, dummyValue: 'Filled'),
+              Field.builder<List<int>>(list,
                   dummyValue: [1], builder: (_, state) => const SizedBox()),
-              Field.builder<Map<String, int>>('map',
+              Field.builder<Map<String, int>>(map,
                   dummyValue: {'one': 1},
                   builder: (_, state) => const SizedBox()),
-              Field.builder<Uint8List>('bytes',
+              Field.builder<Uint8List>(bytes,
                   dummyValue: Uint8List.fromList([1]),
                   builder: (_, state) => const SizedBox()),
-              Field.text('prefilled', dummyValue: 'Replacement'),
-              Field.text('cleared', dummyValue: 'Replacement'),
-              Field.checkbox('false', dummyValue: true),
-              Field.number('zero', dummyValue: 10),
-              Field.text('undeclared'),
+              Field.text(prefilled, dummyValue: 'Replacement'),
+              Field.text(cleared, dummyValue: 'Replacement'),
+              Field.checkbox(falseBool, dummyValue: true),
+              Field.number(zero, dummyValue: 10),
+              Field.text(undeclared),
             ],
             isDebugMode: true,
             enabled: true),
@@ -184,7 +218,7 @@ void main() {
   test('non-debug mode cannot seed even when enabled', () {
     final initializer = DummyValueInitializer();
     final form = emptyName();
-    final fields = [Field.text('name', dummyValue: 'Sample')];
+    final fields = [Field.text(_nameInput, dummyValue: 'Sample')];
     expect(initializer.apply(form, fields, isDebugMode: false, enabled: true),
         isFalse);
     expect(form.values['name'], isNull);
@@ -197,7 +231,7 @@ void main() {
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
       useDummyValues: false,
-      declarations: [Field.text('name', dummyValue: 'Sample')],
+      declarations: [Field.text(_nameInput, dummyValue: 'Sample')],
     )));
     expect(form.values['name'], isNull);
     expect(form.saves, 0);
@@ -207,13 +241,11 @@ void main() {
 
   testWidgets('invalid declarations cannot initialize model values',
       (tester) async {
-    final form = DummyForm([
-      const InputEntity<String>.pure(field: 'name'),
-      const InputEntity<String>.pure(field: 'missing'),
-    ]);
+    const missingInput = InputEntity<String>.pure(field: 'missing');
+    final form = DummyForm([_nameInput, missingInput]);
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
-      declarations: [Field.text('name', dummyValue: 'Sample')],
+      declarations: [Field.text(_nameInput, dummyValue: 'Sample')],
     )));
     expect(tester.takeException(), isA<ArgumentError>());
     expect(form.values, {'name': null, 'missing': null});
@@ -223,8 +255,8 @@ void main() {
       key: const ValueKey('valid form'),
       form: form,
       declarations: [
-        Field.text('name', dummyValue: 'Sample'),
-        Field.text('missing'),
+        Field.text(_nameInput, dummyValue: 'Sample'),
+        Field.text(missingInput),
       ],
     )));
     expect(form.values, {'name': 'Sample', 'missing': null});
@@ -240,12 +272,12 @@ void main() {
         key: const ValueKey('owner'),
         form: form,
         useDummyValues: false,
-        declarations: [Field.text('name')],
+        declarations: [Field.text(_nameInput)],
       ),
       TestFormWidget(
         key: const ValueKey('duplicate'),
         form: form,
-        declarations: [Field.text('name', dummyValue: 'Sample')],
+        declarations: [Field.text(_nameInput, dummyValue: 'Sample')],
       ),
     ])));
     expect(tester.takeException(), isA<StateError>());
@@ -264,7 +296,7 @@ void main() {
     final form = emptyName();
     Widget widget(String dummy) => host(TestFormWidget(
           form: form,
-          declarations: [Field.text('name', dummyValue: dummy)],
+          declarations: [Field.text(_nameInput, dummyValue: dummy)],
         ));
     await tester.pumpWidget(widget('Sample'));
     await tester.pumpWidget(widget('Changed'));
@@ -288,7 +320,7 @@ void main() {
     Widget widget(DummyForm form) => host(TestFormWidget(
           key: key,
           form: form,
-          declarations: [Field.text('name', dummyValue: 'Sample')],
+          declarations: [Field.text(_nameInput, dummyValue: 'Sample')],
         ));
     await tester.pumpWidget(widget(first));
     await tester.pumpWidget(widget(second));
@@ -304,7 +336,7 @@ void main() {
     Widget widget(bool enabled) => host(TestFormWidget(
           form: form,
           useDummyValues: enabled,
-          declarations: [Field.text('name', dummyValue: 'Sample')],
+          declarations: [Field.text(_nameInput, dummyValue: 'Sample')],
         ));
     await tester.pumpWidget(widget(false));
     await tester.pumpWidget(widget(true));
@@ -318,10 +350,7 @@ void main() {
 
   testWidgets('seeded conditions apply before the first visible layout',
       (tester) async {
-    final form = DummyForm([
-      const InputEntity<bool>.pure(field: 'show'),
-      const InputEntity<String>.pure(field: 'details'),
-    ]);
+    final form = DummyForm([_showInput, _detailsInput]);
     var changes = 0;
     await tester.pumpWidget(host(ConditionalDummyWidget(
       form: form,
@@ -336,17 +365,25 @@ void main() {
 
   testWidgets('hidden, disabled and read-only inputs also receive dummy values',
       (tester) async {
-    final form = DummyForm([
-      for (final name in ['hidden', 'disabled', 'readOnly'])
-        InputEntity<String>.pure(field: name),
-    ]);
+    const hiddenInput = InputEntity<String>.pure(field: 'hidden');
+    const disabledInput = InputEntity<String>.pure(field: 'disabled');
+    const readOnlyInput = InputEntity<String>.pure(field: 'readOnly');
+    final form = DummyForm([hiddenInput, disabledInput, readOnlyInput]);
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
       enabled: false,
       declarations: [
-        Field.text('hidden', hidden: true, dummyValue: 'Hidden sample'),
-        Field.text('disabled', enabled: false, dummyValue: 'Disabled sample'),
-        Field.text('readOnly', readOnly: true, dummyValue: 'Read-only sample'),
+        Field.text(hiddenInput, hidden: true, dummyValue: 'Hidden sample'),
+        Field.text(
+          disabledInput,
+          enabled: false,
+          dummyValue: 'Disabled sample',
+        ),
+        Field.text(
+          readOnlyInput,
+          readOnly: true,
+          dummyValue: 'Read-only sample',
+        ),
       ],
     )));
     expect(form.values, {
@@ -373,12 +410,11 @@ void main() {
 
   testWidgets('no eligible values means no initialization save',
       (tester) async {
-    final form = DummyForm([
-      const InputEntity<String>.pure(field: 'name', value: 'Existing'),
-    ]);
+    const existing = InputEntity<String>.pure(field: 'name', value: 'Existing');
+    final form = DummyForm([existing]);
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
-      declarations: [Field.text('name', dummyValue: 'Sample')],
+      declarations: [Field.text(existing, dummyValue: 'Sample')],
     )));
     expect(form.saves, 0);
     expect(form.inputs.single.isPure, isTrue);
@@ -387,7 +423,7 @@ void main() {
     form.resetName();
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
-      declarations: [Field.text('name', dummyValue: 'New sample')],
+      declarations: [Field.text(_nameInput, dummyValue: 'New sample')],
     )));
     expect(form.values['name'], isNull);
     expect(form.saves, 0);

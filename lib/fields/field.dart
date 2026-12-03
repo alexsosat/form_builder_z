@@ -1,21 +1,32 @@
+import 'dart:math';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_simple_calculator/flutter_simple_calculator.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
+import 'package:selector_plus/selector_plus.dart' as selector_plus;
 
 import '../formatters/form_input_formatters.dart';
 import '../models/form_entity.dart';
 import '../models/input_entity.dart';
+import 'label_props.dart';
 
+export 'label_props.dart';
+
+part 'file_fields.dart';
 part 'formatted_fields.dart';
+part 'image_fields.dart';
 part 'selection_fields.dart';
 
 /// Presentation for an existing input. Values and validators belong to the form.
 sealed class Field<T> {
   const Field._({
-    required this.name,
     this.label,
     this.decoration = const InputDecoration(),
     this.enabled = true,
@@ -27,8 +38,8 @@ sealed class Field<T> {
 
   /// Text presentation. Validation is supplied by the existing model input.
   static Field<String> text(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -41,7 +52,7 @@ sealed class Field<T> {
     List<TextInputFormatter> inputFormatters = const [],
     TextCapitalization textCapitalization = TextCapitalization.none,
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -57,8 +68,8 @@ sealed class Field<T> {
   );
 
   static Field<String> email(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -68,7 +79,7 @@ sealed class Field<T> {
     TextInputAction? textInputAction,
     List<TextInputFormatter> inputFormatters = const [],
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -83,8 +94,8 @@ sealed class Field<T> {
 
   /// Set viewable to add a show/hide button that replaces decoration.suffixIcon.
   static Field<String> password(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -95,7 +106,7 @@ sealed class Field<T> {
     TextInputAction? textInputAction,
     List<TextInputFormatter> inputFormatters = const [],
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -110,8 +121,8 @@ sealed class Field<T> {
   );
 
   static Field<String> textArea(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -122,7 +133,7 @@ sealed class Field<T> {
     List<TextInputFormatter> inputFormatters = const [],
     TextCapitalization textCapitalization = TextCapitalization.none,
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -137,8 +148,8 @@ sealed class Field<T> {
   );
 
   static Field<double> number(
-    String name, {
-    String? label,
+    InputEntity<double?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -152,7 +163,7 @@ sealed class Field<T> {
       signed: true,
     ),
   }) => _NumberField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -166,8 +177,8 @@ sealed class Field<T> {
   );
 
   static Field<bool> checkbox(
-    String name, {
-    String? label,
+    InputEntity<bool?> entity, {
+    LabelProps? label,
     Widget? title,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
@@ -176,9 +187,13 @@ sealed class Field<T> {
     bool? dummyValue,
     ValueChanged<bool?>? onChanged,
   }) => _CheckboxField(
-    name: name,
+    entity: entity,
     label: label,
-    title: title ?? Text(label ?? name),
+    title:
+        title ??
+        (label?.position == LabelPosition.outside
+            ? const SizedBox.shrink()
+            : Text(label?.name ?? entity.field, style: label?.style)),
     decoration: decoration,
     enabled: enabled,
     hidden: hidden,
@@ -188,8 +203,8 @@ sealed class Field<T> {
   );
 
   static Field<DateTime> date(
-    String name, {
-    String? label,
+    InputEntity<DateTime?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -199,7 +214,7 @@ sealed class Field<T> {
     DateTime? firstDate,
     DateTime? lastDate,
   }) => _DateTimeField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -213,8 +228,8 @@ sealed class Field<T> {
   );
 
   static Field<DateTime> datetime(
-    String name, {
-    String? label,
+    InputEntity<DateTime?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -224,7 +239,7 @@ sealed class Field<T> {
     DateTime? firstDate,
     DateTime? lastDate,
   }) => _DateTimeField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -237,10 +252,10 @@ sealed class Field<T> {
   );
 
   static Field<DateTimeRange> dateRange(
-    String name, {
+    InputEntity<DateTimeRange?> entity, {
     required DateTime firstDate,
     required DateTime lastDate,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -248,7 +263,7 @@ sealed class Field<T> {
     DateTimeRange? dummyValue,
     ValueChanged<DateTimeRange?>? onChanged,
   }) => _DateRangeField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -261,9 +276,9 @@ sealed class Field<T> {
   );
 
   static Field<V> dropdown<V>(
-    String name, {
+    InputEntity<V?> entity, {
     required List<DropdownMenuItem<V>> items,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -271,7 +286,7 @@ sealed class Field<T> {
     V? dummyValue,
     ValueChanged<V?>? onChanged,
   }) => _DropdownField<V>(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -284,13 +299,13 @@ sealed class Field<T> {
 
   /// The control must call state.didChange(value) and respect state.enabled.
   static Field<V> builder<V>(
-    String name, {
+    InputEntity<V?> entity, {
     required Widget Function(
       BuildContext context,
       FormBuilderFieldState<FormBuilderField<V>, V> state,
     )
     builder,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -298,7 +313,7 @@ sealed class Field<T> {
     V? dummyValue,
     ValueChanged<V?>? onChanged,
   }) => _CustomField<V>(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -310,8 +325,8 @@ sealed class Field<T> {
   );
 
   static Field<String> capitalizeWords(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -321,7 +336,7 @@ sealed class Field<T> {
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -338,8 +353,8 @@ sealed class Field<T> {
   );
 
   static Field<String> capitalizeSentences(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -349,7 +364,7 @@ sealed class Field<T> {
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -366,8 +381,8 @@ sealed class Field<T> {
   );
 
   static Field<String> url(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -377,7 +392,7 @@ sealed class Field<T> {
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -394,8 +409,8 @@ sealed class Field<T> {
   );
 
   static Field<String> phoneNumber(
-    String name, {
-    String? label,
+    InputEntity<String?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -406,7 +421,7 @@ sealed class Field<T> {
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _TextField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -430,12 +445,12 @@ sealed class Field<T> {
   /// A formatted currency control backed by a double amount.
   /// With showCalculator, edits stay in a calculator sheet until Done is pressed.
   static Field<double> currency(
-    String name, {
+    InputEntity<double?> entity, {
     required String currency,
     String? locale,
     int? decimalDigits,
     bool showCalculator = false,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -450,7 +465,7 @@ sealed class Field<T> {
       decimalDigits: decimalDigits,
     );
     return _CurrencyField(
-      name: name,
+      entity: entity,
       label: label,
       decoration: decoration,
       enabled: enabled,
@@ -467,11 +482,11 @@ sealed class Field<T> {
 
   /// Stores raw mask characters unless maskReturnValue is true.
   static Field<String> mask(
-    String name, {
+    InputEntity<String?> entity, {
     required String mask,
     String match = r'[\w\d]',
     bool maskReturnValue = false,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -482,7 +497,7 @@ sealed class Field<T> {
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _MaskField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -499,9 +514,9 @@ sealed class Field<T> {
   );
 
   static Field<V> picker<V>(
-    String name, {
+    InputEntity<V?> entity, {
     required List<FormBuilderFieldOption<V>> options,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -510,7 +525,7 @@ sealed class Field<T> {
     ValueChanged<V?>? onChanged,
     bool clearable = true,
   }) => _PickerField<V>(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -522,11 +537,109 @@ sealed class Field<T> {
     clearable: clearable,
   );
 
+  /// Single selection using a searchable SelectorPlus popup.
+  static Field<V> selector<V>(
+    InputEntity<V?> entity, {
+    required selector_plus.SelectorPlusOnFind<V> items,
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    V? dummyValue,
+    ValueChanged<V?>? onChanged,
+    selector_plus.PopupProps<V> popupProps =
+        const selector_plus.PopupProps.modalBottomSheet(),
+    selector_plus.SelectorPlusItemAsString<V>? itemAsString,
+    selector_plus.SelectorPlusCompareFn<V>? compareFn,
+    selector_plus.SelectorPlusFilterFn<V>? filterFn,
+    selector_plus.ItemsLoadMode itemsLoadMode =
+        selector_plus.ItemsLoadMode.onOpen,
+    selector_plus.DropdownSuffixProps suffixProps =
+        const selector_plus.DropdownSuffixProps(),
+  }) => _SelectorField<V, V>(
+    entity: entity,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    selectedItems: (value) => [if (value != null) value],
+    selectorBuilder: (key, value, enabled, decoration, onChanged) =>
+        selector_plus.SelectorPlus<V>(
+          key: key,
+          selectedItem: value,
+          enabled: enabled,
+          items: items,
+          popupProps: popupProps,
+          itemAsString: itemAsString,
+          compareFn: compareFn ?? (first, second) => first == second,
+          filterFn: filterFn,
+          itemsLoadMode: itemsLoadMode,
+          suffixProps: suffixProps,
+          decoratorProps: selector_plus.DropDownDecoratorProps(
+            decoration: decoration,
+          ),
+          onChanged: onChanged,
+        ),
+  );
+
+  /// Multiple selection using a searchable SelectorPlus popup.
+  static Field<List<V>> selectorMulti<V>(
+    InputEntity<List<V>?> entity, {
+    required selector_plus.SelectorPlusOnFind<V> items,
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    List<V>? dummyValue,
+    ValueChanged<List<V>?>? onChanged,
+    selector_plus.PopupPropsMultiSelection<V> popupProps =
+        const selector_plus.PopupPropsMultiSelection.modalBottomSheet(),
+    selector_plus.SelectorPlusItemAsString<V>? itemAsString,
+    selector_plus.SelectorPlusCompareFn<V>? compareFn,
+    selector_plus.SelectorPlusFilterFn<V>? filterFn,
+    selector_plus.ItemsLoadMode itemsLoadMode =
+        selector_plus.ItemsLoadMode.onOpen,
+    selector_plus.DropdownSuffixProps suffixProps =
+        const selector_plus.DropdownSuffixProps(),
+  }) => _SelectorField<List<V>, V>(
+    entity: entity,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    selectedItems: (value) => value ?? <V>[],
+    selectorBuilder: (key, value, enabled, decoration, onChanged) =>
+        selector_plus.SelectorPlus<V>.multiSelection(
+          key: key,
+          selectedItems: value ?? <V>[],
+          enabled: enabled,
+          items: items,
+          popupProps: popupProps,
+          itemAsString: itemAsString,
+          compareFn: compareFn ?? (first, second) => first == second,
+          filterFn: filterFn,
+          itemsLoadMode: itemsLoadMode,
+          suffixProps: suffixProps,
+          decoratorProps: selector_plus.DropDownDecoratorProps(
+            decoration: decoration,
+          ),
+          onChanged: onChanged,
+        ),
+  );
+
   /// Multiple selection using a native checkbox group.
   static Field<List<V>> checkboxGroup<V>(
-    String name, {
+    InputEntity<List<V>?> entity, {
     required List<FormBuilderFieldOption<V>> options,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -537,7 +650,7 @@ sealed class Field<T> {
     double spacing = 8,
     double runSpacing = 8,
   }) => _CheckboxGroupField<V>(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -553,9 +666,9 @@ sealed class Field<T> {
 
   /// Single selection using choice chips; deselecting saves null.
   static Field<V> choiceChips<V>(
-    String name, {
+    InputEntity<V?> entity, {
     required List<FormBuilderFieldOption<V>> options,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -565,7 +678,7 @@ sealed class Field<T> {
     double spacing = 8,
     double runSpacing = 8,
   }) => _ChoiceChipsField<V>(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -579,9 +692,9 @@ sealed class Field<T> {
   );
 
   static Field<V> radio<V>(
-    String name, {
+    InputEntity<V?> entity, {
     required List<FormBuilderFieldOption<V>> options,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -590,7 +703,7 @@ sealed class Field<T> {
     ValueChanged<V?>? onChanged,
     OptionsOrientation orientation = OptionsOrientation.wrap,
   }) => _RadioField<V>(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -604,9 +717,9 @@ sealed class Field<T> {
 
   /// Multiple selection, matching Nylo's chips field.
   static Field<List<V>> chips<V>(
-    String name, {
+    InputEntity<List<V>?> entity, {
     required List<FormBuilderFieldOption<V>> options,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -616,7 +729,7 @@ sealed class Field<T> {
     double spacing = 8,
     double runSpacing = 8,
   }) => _ChipsField<V>(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -630,8 +743,8 @@ sealed class Field<T> {
   );
 
   static Field<bool> switchBox(
-    String name, {
-    String? label,
+    InputEntity<bool?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -640,7 +753,7 @@ sealed class Field<T> {
     ValueChanged<bool?>? onChanged,
     Widget? title,
   }) => _SwitchField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -648,12 +761,16 @@ sealed class Field<T> {
     readOnly: readOnly,
     dummyValue: dummyValue,
     onChanged: onChanged,
-    title: title ?? Text(label ?? name),
+    title:
+        title ??
+        (label?.position == LabelPosition.outside
+            ? const SizedBox.shrink()
+            : Text(label?.name ?? entity.field, style: label?.style)),
   );
 
   static Field<double> slider(
-    String name, {
-    String? label,
+    InputEntity<double?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -664,7 +781,7 @@ sealed class Field<T> {
     double max = 1,
     int? divisions,
   }) => _SliderField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -678,8 +795,8 @@ sealed class Field<T> {
   );
 
   static Field<RangeValues> rangeSlider(
-    String name, {
-    String? label,
+    InputEntity<RangeValues?> entity, {
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -690,7 +807,7 @@ sealed class Field<T> {
     double max = 1,
     int? divisions,
   }) => _RangeSliderField(
-    name: name,
+    entity: entity,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -703,15 +820,187 @@ sealed class Field<T> {
     divisions: divisions,
   );
 
+  /// Opens the native picker to select or replace one file.
+  /// When supplied, [maxSize] limits each file's size in bytes.
+  static Field<PlatformFile> file(
+    InputEntity<PlatformFile?> entity, {
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    PlatformFile? dummyValue,
+    ValueChanged<PlatformFile?>? onChanged,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    bool clearable = true,
+    int? maxSize,
+    String? maxSizeErrorText,
+  }) => _FileField<PlatformFile>(
+    entity: entity,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    type: type,
+    allowedExtensions: allowedExtensions,
+    clearable: clearable,
+    maxSize: maxSize,
+    maxSizeErrorText: maxSizeErrorText,
+    multiple: false,
+    asFiles: (value) => [if (value != null) value],
+    asValue: (files) => files.firstOrNull,
+  );
+
+  /// Opens the native picker to select and append files.
+  /// When supplied, [maxSize] limits each file's size in bytes.
+  static Field<List<PlatformFile>> files(
+    InputEntity<List<PlatformFile>?> entity, {
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    List<PlatformFile>? dummyValue,
+    ValueChanged<List<PlatformFile>?>? onChanged,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    bool clearable = true,
+    int? maxSize,
+    String? maxSizeErrorText,
+    int? maxFiles,
+  }) => _FileField<List<PlatformFile>>(
+    entity: entity,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    type: type,
+    allowedExtensions: allowedExtensions,
+    clearable: clearable,
+    maxSize: maxSize,
+    maxSizeErrorText: maxSizeErrorText,
+    multiple: true,
+    maxFiles: maxFiles,
+    asFiles: (value) => value ?? const [],
+    asValue: List<PlatformFile>.unmodifiable,
+  );
+
+  /// Single image picker backed by [XFile].
+  /// When [source] is null, tapping opens a Camera / Gallery bottom sheet.
+  /// Set [maxSize] in bytes to reject images exceeding that file size.
+  static Field<XFile> image(
+    InputEntity<XFile?> entity, {
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    XFile? dummyValue,
+    ValueChanged<XFile?>? onChanged,
+    ImageSource? source,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    int? maxSize,
+    String? maxSizeErrorText,
+    bool requestFullMetadata = true,
+    bool clearable = true,
+    double previewHeight = 160,
+    BoxFit fit = BoxFit.cover,
+    Widget? placeholder,
+    ImagePicker? picker,
+  }) => _ImageField(
+    entity: entity,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    source: source,
+    preferredCameraDevice: preferredCameraDevice,
+    maxWidth: maxWidth,
+    maxHeight: maxHeight,
+    imageQuality: imageQuality,
+    maxSize: maxSize,
+    maxSizeErrorText: maxSizeErrorText,
+    requestFullMetadata: requestFullMetadata,
+    clearable: clearable,
+    previewHeight: previewHeight,
+    fit: fit,
+    placeholder: placeholder,
+    picker: picker,
+  );
+
+  /// Multiple image picker backed by `List<XFile>`.
+  /// When [source] is null, tapping Add opens a Camera / Gallery bottom sheet.
+  /// Set [maxSize] in bytes to reject any image exceeding that file size.
+  static Field<List<XFile>> images(
+    InputEntity<List<XFile>?> entity, {
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    List<XFile>? dummyValue,
+    ValueChanged<List<XFile>?>? onChanged,
+    ImageSource? source,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    int? maxImages,
+    int? maxSize,
+    String? maxSizeErrorText,
+    bool requestFullMetadata = true,
+    bool clearable = true,
+    double previewHeight = 120,
+    BoxFit fit = BoxFit.cover,
+    Widget? placeholder,
+    ImagePicker? picker,
+  }) => _ImagesField(
+    entity: entity,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    source: source,
+    preferredCameraDevice: preferredCameraDevice,
+    maxWidth: maxWidth,
+    maxHeight: maxHeight,
+    imageQuality: imageQuality,
+    maxImages: maxImages,
+    maxSize: maxSize,
+    maxSizeErrorText: maxSizeErrorText,
+    requestFullMetadata: requestFullMetadata,
+    clearable: clearable,
+    previewHeight: previewHeight,
+    fit: fit,
+    placeholder: placeholder,
+    picker: picker,
+  );
+
   /// Alias for builder: a custom control receives its registered field state.
   static Field<V> custom<V>(
-    String name, {
+    InputEntity<V?> entity, {
     required Widget Function(
       BuildContext context,
       FormBuilderFieldState<FormBuilderField<V>, V> state,
     )
     builder,
-    String? label,
+    LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -719,7 +1008,7 @@ sealed class Field<T> {
     V? dummyValue,
     ValueChanged<V?>? onChanged,
   }) => Field.builder<V>(
-    name,
+    entity,
     builder: builder,
     label: label,
     decoration: decoration,
@@ -737,14 +1026,42 @@ sealed class Field<T> {
     bool readOnly = false,
   }) => _WidgetField(child, hidden: hidden, readOnly: readOnly);
 
-  final String name;
-  final String? label;
+  /// Bound model input definition, or null for [Field.widget].
+  InputEntity<T?>? get entity;
+
+  /// Resolved field key (`entity.field`), or empty for [Field.widget].
+  String get name => entity?.field ?? '';
+  final LabelProps? label;
 
   /// Ordinary content has no input, saved value, or validator.
   bool get isInput => true;
 
-  InputDecoration get effectiveDecoration =>
-      decoration.copyWith(labelText: label ?? decoration.labelText ?? name);
+  /// Resolved label text for dialogs, sheets, and fallbacks.
+  String get effectiveLabelText => label?.name ?? decoration.labelText ?? name;
+
+  InputDecoration get effectiveDecoration {
+    final labelProps = label;
+    if (labelProps == null) {
+      if (decoration.label != null) return decoration;
+      return decoration.copyWith(labelText: decoration.labelText ?? name);
+    }
+    final base = _withoutDecorationLabel(decoration);
+    if (labelProps.position == LabelPosition.outside) {
+      return base;
+    }
+    final behavior = switch (labelProps.position) {
+      LabelPosition.auto => FloatingLabelBehavior.auto,
+      LabelPosition.always => FloatingLabelBehavior.always,
+      LabelPosition.never => FloatingLabelBehavior.never,
+      LabelPosition.outside => null,
+    };
+    return base.copyWith(
+      labelText: labelProps.name,
+      labelStyle: labelProps.style ?? base.labelStyle,
+      floatingLabelBehavior: behavior,
+    );
+  }
+
   final InputDecoration decoration;
   final bool enabled;
 
@@ -807,12 +1124,60 @@ sealed class Field<T> {
     required bool formEnabled,
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
+  }) {
+    final control = _buildControl(
+      context,
+      form: form,
+      onChanged: onChanged,
+      formEnabled: formEnabled,
+      autovalidateMode: autovalidateMode,
+      validator: validator,
+    );
+    if (!isInput) return control;
+    final labelProps = label;
+    final hasOutsideLabel = labelProps?.position == LabelPosition.outside;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (hasOutsideLabel) ...[
+          Text(labelProps!.name, style: labelProps.style),
+          if (labelProps.spacing > 0) SizedBox(height: labelProps.spacing),
+        ],
+        control,
+      ],
+    );
+  }
+
+  Widget _buildControl(
+    BuildContext context, {
+    required FormEntity form,
+    required ValueChanged<Object?> onChanged,
+    required bool formEnabled,
+    required AutovalidateMode autovalidateMode,
+    String? Function(Object?)? validator,
   });
 }
 
-class _TextField extends Field<String> {
+sealed class _InputField<T> extends Field<T> {
+  const _InputField({
+    required this.entity,
+    super.label,
+    super.decoration,
+    super.enabled,
+    super.hidden,
+    super.readOnly,
+    super.dummyValue,
+    super.onChanged,
+  }) : super._();
+
+  @override
+  final InputEntity<T?> entity;
+}
+
+class _TextField extends _InputField<String> {
   const _TextField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -827,8 +1192,7 @@ class _TextField extends Field<String> {
     this.maxLines = 1,
     this.keyboardType,
     this.textInputAction,
-  }) : assert(!obscureText || maxLines == 1),
-       super._();
+  }) : assert(!obscureText || maxLines == 1);
 
   final bool obscureText;
   final bool viewable;
@@ -842,7 +1206,7 @@ class _TextField extends Field<String> {
   bool get supportsReadOnlySelection => true;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -906,8 +1270,8 @@ class _TextFieldControlState extends State<_TextFieldControl> {
           )
         : field.effectiveDecoration;
     return FormBuilderTextField(
-      key: ValueKey(field.name),
-      name: field.name,
+      key: ValueKey(field.entity.field),
+      name: field.entity.field,
       initialValue: field.encode(field.inputFor(widget.form).value) as String?,
       validator:
           widget.validator ??
@@ -929,9 +1293,9 @@ class _TextFieldControlState extends State<_TextFieldControl> {
 }
 
 /// A double-valued input rendered as text, retaining malformed drafts locally.
-class _NumberField extends Field<double> {
+class _NumberField extends _InputField<double> {
   const _NumberField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -945,7 +1309,7 @@ class _NumberField extends Field<double> {
       decimal: true,
       signed: true,
     ),
-  }) : super._();
+  });
 
   final String parseErrorText;
   final List<TextInputFormatter> inputFormatters;
@@ -967,7 +1331,7 @@ class _NumberField extends Field<double> {
   bool get supportsReadOnlySelection => true;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -975,8 +1339,8 @@ class _NumberField extends Field<double> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderTextField(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     initialValue: encode(inputFor(form).value),
     validator: validator ?? (value) => validateValue(form, value),
     valueTransformer: (value) {
@@ -996,9 +1360,9 @@ class _NumberField extends Field<double> {
   );
 }
 
-class _CheckboxField extends Field<bool> {
+class _CheckboxField extends _InputField<bool> {
   const _CheckboxField({
-    required super.name,
+    required super.entity,
     required this.title,
     super.label,
     super.decoration,
@@ -1007,12 +1371,12 @@ class _CheckboxField extends Field<bool> {
     super.readOnly,
     super.dummyValue,
     super.onChanged,
-  }) : super._();
+  });
 
   final Widget title;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -1020,21 +1384,23 @@ class _CheckboxField extends Field<bool> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderCheckbox(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     title: title,
     initialValue: inputFor(form).value ?? false,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
-    decoration: decoration,
+    decoration: label?.position == LabelPosition.outside
+        ? _withoutDecorationLabel(decoration)
+        : decoration,
     enabled: formEnabled && enabled,
     autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
   );
 }
 
-class _DateTimeField extends Field<DateTime> {
+class _DateTimeField extends _InputField<DateTime> {
   const _DateTimeField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -1045,14 +1411,14 @@ class _DateTimeField extends Field<DateTime> {
     this.inputType = InputType.both,
     this.firstDate,
     this.lastDate,
-  }) : super._();
+  });
 
   final InputType inputType;
   final DateTime? firstDate;
   final DateTime? lastDate;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -1060,8 +1426,8 @@ class _DateTimeField extends Field<DateTime> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderDateTimePicker(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     initialValue: inputFor(form).value,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
@@ -1074,9 +1440,9 @@ class _DateTimeField extends Field<DateTime> {
   );
 }
 
-class _DateRangeField extends Field<DateTimeRange> {
+class _DateRangeField extends _InputField<DateTimeRange> {
   const _DateRangeField({
-    required super.name,
+    required super.entity,
     required this.firstDate,
     required this.lastDate,
     super.label,
@@ -1086,13 +1452,13 @@ class _DateRangeField extends Field<DateTimeRange> {
     super.readOnly,
     super.dummyValue,
     super.onChanged,
-  }) : super._();
+  });
 
   final DateTime firstDate;
   final DateTime lastDate;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -1100,8 +1466,8 @@ class _DateRangeField extends Field<DateTimeRange> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderDateRangePicker(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     initialValue: inputFor(form).value,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
@@ -1113,9 +1479,9 @@ class _DateRangeField extends Field<DateTimeRange> {
   );
 }
 
-class _DropdownField<T> extends Field<T> {
+class _DropdownField<T> extends _InputField<T> {
   const _DropdownField({
-    required super.name,
+    required super.entity,
     required this.items,
     super.label,
     super.decoration,
@@ -1124,12 +1490,12 @@ class _DropdownField<T> extends Field<T> {
     super.readOnly,
     super.dummyValue,
     super.onChanged,
-  }) : super._();
+  });
 
   final List<DropdownMenuItem<T>> items;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -1137,8 +1503,8 @@ class _DropdownField<T> extends Field<T> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderDropdown<T>(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     items: items,
     initialValue: inputFor(form).value,
     validator: validator ?? (value) => validateValue(form, value),
@@ -1151,9 +1517,9 @@ class _DropdownField<T> extends Field<T> {
 
 /// Build a control using `state.didChange(value)` and respect `state.enabled`.
 /// The generated InputDecorator displays validation errors automatically.
-class _CustomField<T> extends Field<T> {
+class _CustomField<T> extends _InputField<T> {
   const _CustomField({
-    required super.name,
+    required super.entity,
     required this.builder,
     super.label,
     super.decoration,
@@ -1162,7 +1528,7 @@ class _CustomField<T> extends Field<T> {
     super.readOnly,
     super.dummyValue,
     super.onChanged,
-  }) : super._();
+  });
 
   final Widget Function(
     BuildContext context,
@@ -1171,7 +1537,7 @@ class _CustomField<T> extends Field<T> {
   builder;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -1179,8 +1545,8 @@ class _CustomField<T> extends Field<T> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderField<T>(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     initialValue: inputFor(form).value,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
@@ -1200,16 +1566,18 @@ class _CustomField<T> extends Field<T> {
 }
 
 class _WidgetField extends Field<Never> {
-  const _WidgetField(this.child, {super.hidden, super.readOnly})
-    : super._(name: '');
+  const _WidgetField(this.child, {super.hidden, super.readOnly}) : super._();
 
   final Widget child;
+
+  @override
+  InputEntity<Never?>? get entity => null;
 
   @override
   bool get isInput => false;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -1217,4 +1585,90 @@ class _WidgetField extends Field<Never> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => child;
+}
+
+InputDecoration _withoutDecorationLabel(InputDecoration decoration) {
+  if (decoration.label == null && decoration.labelText == null) {
+    return decoration;
+  }
+  return InputDecoration(
+    icon: decoration.icon,
+    iconColor: decoration.iconColor,
+    labelStyle: decoration.labelStyle,
+    floatingLabelStyle: decoration.floatingLabelStyle,
+    labelTextDirection: decoration.labelTextDirection,
+    helper: decoration.helper,
+    helperText: decoration.helperText,
+    helperStyle: decoration.helperStyle,
+    helperMaxLines: decoration.helperMaxLines,
+    hintText: decoration.hintText,
+    hint: decoration.hint,
+    hintStyle: decoration.hintStyle,
+    hintTextDirection: decoration.hintTextDirection,
+    hintMaxLines: decoration.hintMaxLines,
+    hintFadeDuration: decoration.hintFadeDuration,
+    maintainHintSize: decoration.maintainHintSize,
+    maintainLabelSize: decoration.maintainLabelSize,
+    error: decoration.error,
+    errorText: decoration.errorText,
+    errorStyle: decoration.errorStyle,
+    errorMaxLines: decoration.errorMaxLines,
+    floatingLabelBehavior: decoration.floatingLabelBehavior,
+    floatingLabelAlignment: decoration.floatingLabelAlignment,
+    isCollapsed: decoration.isCollapsed,
+    isDense: decoration.isDense,
+    contentPadding: decoration.contentPadding,
+    prefixIcon: decoration.prefixIcon,
+    prefixIconConstraints: decoration.prefixIconConstraints,
+    prefix: decoration.prefix,
+    prefixText: decoration.prefixText,
+    prefixStyle: decoration.prefixStyle,
+    prefixIconColor: decoration.prefixIconColor,
+    suffixIcon: decoration.suffixIcon,
+    suffix: decoration.suffix,
+    suffixText: decoration.suffixText,
+    suffixStyle: decoration.suffixStyle,
+    suffixIconColor: decoration.suffixIconColor,
+    suffixIconConstraints: decoration.suffixIconConstraints,
+    counter: decoration.counter,
+    counterText: decoration.counterText,
+    counterStyle: decoration.counterStyle,
+    filled: decoration.filled,
+    fillColor: decoration.fillColor,
+    focusColor: decoration.focusColor,
+    hoverColor: decoration.hoverColor,
+    errorBorder: decoration.errorBorder,
+    focusedBorder: decoration.focusedBorder,
+    focusedErrorBorder: decoration.focusedErrorBorder,
+    disabledBorder: decoration.disabledBorder,
+    enabledBorder: decoration.enabledBorder,
+    border: decoration.border,
+    enabled: decoration.enabled,
+    semanticCounterText: decoration.semanticCounterText,
+    alignLabelWithHint: decoration.alignLabelWithHint,
+    constraints: decoration.constraints,
+    visualDensity: decoration.visualDensity,
+    supportingTextPadding: decoration.supportingTextPadding,
+  );
+}
+
+String _formatFileSizeError(
+  int actualBytes,
+  int maxSize,
+  String? customErrorText,
+) =>
+    customErrorText ??
+    FormBuilderLocalizations.current.fileSizeErrorText(
+      _formatBytes(maxSize),
+      _formatBytes(actualBytes),
+    );
+
+String _formatBytes(int bytes) {
+  if (bytes <= 0) return '0 B';
+  const base = 1024;
+  const units = <String>['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+  final digitGroups = ((log(bytes) / ln10) / (log(base) / ln10)).floor();
+  final index = digitGroups.clamp(0, units.length - 1);
+  final size = bytes / pow(base, index);
+  return '${NumberFormat('#,##0.#').format(size)} ${units[index]}';
 }

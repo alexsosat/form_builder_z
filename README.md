@@ -107,7 +107,10 @@ class ContactFormWidget extends FormWidget<ContactForm> {
 
   @override
   List<Object> fields() => [
-        [Field.text('name', label: 'Name'), Field.email('email', label: 'Email')],
+        [
+          Field.text(form.name, label: const LabelProps(name: 'Name')),
+          Field.email(form.email, label: const LabelProps(name: 'Email')),
+        ],
         Field.widget(child: const Divider()),
       ];
 }
@@ -195,21 +198,32 @@ synchronize the fields. Keep the form instance outside `build()` to retain edits
 | `Field.dateRange()` | `DateTimeRange?` | Required date bounds |
 | `Field.dropdown<T>()` | `T?` | Typed `DropdownMenuItem<T>` items |
 | `Field.picker<T>()` | `T?` | Bottom-sheet selection with an optional clear button |
+| `Field.selector<T>()` | `T?` | Searchable single selection with SelectorPlus |
+| `Field.selectorMulti<T>()` | `List<T>?` | Searchable multiple selection with SelectorPlus |
 | `Field.radio<T>()` | `T?` | Radio selection with configurable orientation |
 | `Field.chips<T>()` | `List<T>?` | Multiple selection with typed chip options |
 | `Field.choiceChips<T>()` | `T?` | Single selection with choice chips |
 | `Field.slider()` | `double?` | Numeric slider with bounds and optional divisions |
 | `Field.rangeSlider()` | `RangeValues?` | Range slider with bounds and optional divisions |
+| `Field.file()` | `PlatformFile?` | Native single-file selection with filters and an optional byte limit |
+| `Field.files()` | `List<PlatformFile>?` | Native multiple-file selection with removal and optional count and byte limits |
+| `Field.image()` | `XFile?` | Single image picker with preview, source sheet, and optional `maxSize` |
+| `Field.images()` | `List<XFile>?` | Multi-image picker with thumbnails, per-item removal, `maxImages`, and `maxSize` |
 | `Field.builder<T>()` | `T?` | Custom registered control |
 | `Field.custom<T>()` | `T?` | Alias for the registered-control builder |
 | `Field.widget()` | — | Ordinary content excluded from validation and values |
 
-Input factories accept an exact model input name as the first argument, plus
-`label`, `decoration`, `enabled`, `hidden`, `readOnly`, typed `dummyValue`, and
-typed `onChanged` (`ValueChanged<T?>?`).
-Labels never change submitted keys. Text labels default to the supplied
-decoration's label, or the input name; an explicit
-`label` takes precedence. Checkbox labels appear as the checkbox title.
+Input factories accept a typed `InputEntity` from the model as the first
+argument (passing `entity.field` to the generated `FormBuilder` controls), plus
+`label` (`LabelProps?`), `decoration`, `enabled`, `hidden`, `readOnly`, typed
+`dummyValue`, and typed `onChanged` (`ValueChanged<T?>?`).
+Labels never change submitted keys. When `label` is omitted, text labels default
+to the supplied decoration's label or `entity.field`; an explicit `LabelProps`
+takes precedence. `LabelProps` accepts `name`, `position` (`LabelPosition.auto`,
+`LabelPosition.always`, `LabelPosition.never`, or `LabelPosition.outside`),
+optional `style`, and `spacing` (default `8`, used when `outside` renders a top
+`Text` widget above the field). Checkbox and switch labels appear as the inline
+title unless `LabelPosition.outside` places the label above the control.
 
 Factories configure presentation; all validation rules stay in the model. For
 example, add an `EmailValidator` to the input to validate `Field.email()`.
@@ -217,7 +231,11 @@ example, add an `EmailValidator` to the input to validate `Field.email()`.
 Set `viewable: true` to add a trailing show/hide button to a password field:
 
 ```dart
-Field.password('password', label: 'Password', viewable: true)
+Field.password(
+  form.password,
+  label: const LabelProps(name: 'Password'),
+  viewable: true,
+)
 ```
 
 `viewable` defaults to `false`, and passwords start obscured. When enabled, the
@@ -244,15 +262,15 @@ list to preserve current input behavior. Use Flutter's formatters or the exporte
 import 'package:flutter/services.dart';
 import 'package:form_builder_z/form_builder_z.dart';
 
-Field.text('reference', inputFormatters: [
+Field.text(form.reference, inputFormatters: [
   FilteringTextInputFormatter.digitsOnly,
   LengthLimitingTextInputFormatter(8),
 ]);
-Field.number('quantity', inputFormatters: [
+Field.number(form.quantity, inputFormatters: [
   FormInputFormatters.number(decimal: false, signed: false),
 ]);
-Field.email('email', inputFormatters: [FormInputFormatters.email()]);
-Field.password('password', viewable: true, inputFormatters: [
+Field.email(form.email, inputFormatters: [FormInputFormatters.email()]);
+Field.password(form.password, viewable: true, inputFormatters: [
   FormInputFormatters.withoutWhitespace(),
 ]);
 ```
@@ -272,9 +290,9 @@ the field saves `null`. Invalid drafts retain the last accepted amount and
 block visible-field validation.
 
 ```dart
-Field.currency('amount', currency: 'MXN', locale: 'es_MX');
-Field.currency('total', currency: 'USD', showCalculator: true);
-Field.mask('phoneCode', mask: '###-###', match: r'\d');
+Field.currency(form.amount, currency: 'MXN', locale: 'es_MX');
+Field.currency(form.total, currency: 'USD', showCalculator: true);
+Field.mask(form.phoneCode, mask: '###-###', match: r'\d');
 ```
 
 Set `showCalculator: true` to open a `flutter_simple_calculator` bottom sheet
@@ -318,25 +336,48 @@ choice chip saves null. Both new factories accept `spacing` and `runSpacing`
 (default 8); checkbox groups also support `orientation` (default wrap).
 
 ```dart
-Field.picker<String>('country', options: const [
+Field.picker<String>(form.country, options: const [
   FormBuilderFieldOption(value: 'MX', child: Text('Mexico')),
   FormBuilderFieldOption(value: 'US', child: Text('United States')),
 ]);
-Field.chips<String>('interests', options: const [
+Field.chips<String>(form.interests, options: const [
   FormBuilderFieldOption(value: 'dart', child: Text('Dart')),
   FormBuilderFieldOption(value: 'flutter', child: Text('Flutter')),
 ]);
-Field.checkboxGroup<String>('contactMethods', options: const [
+Field.checkboxGroup<String>(form.contactMethods, options: const [
   FormBuilderFieldOption(value: 'email', child: Text('Email')),
   FormBuilderFieldOption(value: 'sms', child: Text('SMS')),
 ]);
-Field.choiceChips<String>('priority', options: const [
+Field.choiceChips<String>(form.priority, options: const [
   FormBuilderFieldOption(value: 'normal', child: Text('Normal')),
   FormBuilderFieldOption(value: 'urgent', child: Text('Urgent')),
 ]);
-Field.slider('rating', min: 1, max: 5, divisions: 4);
-Field.rangeSlider('budget', min: 0, max: 100);
+Field.slider(form.rating, min: 1, max: 5, divisions: 4);
+Field.rangeSlider(form.budget, min: 0, max: 100);
 ```
+
+Use `selector()` and `selectorMulti()` for searchable popups. The `items`
+callback accepts the search filter and optional pagination parameters and can
+return a list or a future. Both fields default to a menu popup.
+
+```dart
+Field.selector<String>(
+  form.country,
+  items: (filter, _) => ['Mexico', 'United States'],
+  popupProps: const PopupProps.dialog(showSearchBox: true),
+  suffixProps: const DropdownSuffixProps(
+    clearButtonProps: ClearButtonProps(isVisible: true),
+  ),
+);
+Field.selectorMulti<String>(
+  form.interests,
+  items: (filter, _) => ['Dart', 'Flutter'],
+  popupProps: const PopupPropsMultiSelection.dialog(showSearchBox: true),
+);
+```
+
+Clearing a single selection saves `null`. Clearing a multiple selection saves an
+empty list.
 
 Sliders default to bounds `0..1`. A missing value displays `min` for a slider
 or the full range for a range slider, without saving during mounting. The
@@ -360,9 +401,9 @@ Override `fields()` in your own form widget to choose the layout:
 ```dart
 @override
 List<Object> fields() => [
-  [Field.text('firstName'), Field.text('lastName')],
+  [Field.text(form.firstName), Field.text(form.lastName)],
   Field.widget(child: const Text('Contact details')),
-  Field.email('email'),
+  Field.email(form.email),
 ];
 ```
 
@@ -382,14 +423,17 @@ Use `FormWidget<YourFormEntity>` to access your model's typed properties directl
 ```dart
 @override
 List<Object> fields() => [
-  Field.checkbox('hasDetails', label: 'Add details'),
+  Field.checkbox(
+    form.hasDetails,
+    label: const LabelProps(name: 'Add details'),
+  ),
   [
     Field.text(
-      'details',
+      form.details,
       hidden: form.hasDetails.value != true,
       readOnly: locked,
     ),
-    Field.number('amount', hidden: form.hasDetails.value != true),
+    Field.number(form.amount, hidden: form.hasDetails.value != true),
   ],
   Field.widget(
     hidden: form.hasDetails.value != true,
@@ -429,8 +473,12 @@ Declare optional sample values alongside the fields to speed up development:
 ```dart
 @override
 List<Object> fields() => [
-  Field.text('name', label: 'Name', dummyValue: 'Alex'),
-  Field.email('email', dummyValue: 'alex@example.com'),
+  Field.text(
+    form.name,
+    label: const LabelProps(name: 'Name'),
+    dummyValue: 'Alex',
+  ),
+  Field.email(form.email, dummyValue: 'alex@example.com'),
 ];
 ```
 
@@ -496,19 +544,97 @@ and `isSubmitting`. The widget reuses `form.formKey` when supplied, otherwise it
 manages an internal key. Setting `enabled: false` disables controls and
 submission. Autovalidation defaults to `AutovalidateMode.onUserInteraction`.
 
+#### Image fields
+
+`Field.image()` and `Field.images()` integrate `image_picker` with cross-platform
+`XFile` previews inside `InputDecorator`. `XFile`, `ImageSource`, `CameraDevice`,
+`ImagePicker`, `XFileInput`, and `XFileListInput` are exported from the package
+entrypoint:
+
+```dart
+Field.image(
+  form.avatar,
+  label: const LabelProps(name: 'Profile Photo'),
+  maxSize: 5 * 1024 * 1024, // 5 MiB limit in bytes
+  maxWidth: 1024,
+  imageQuality: 85,
+);
+Field.images(
+  form.gallery,
+  label: const LabelProps(name: 'Photos'),
+  source: ImageSource.gallery,
+  maxImages: 4,
+  maxSize: 5 * 1024 * 1024,
+);
+```
+
+When `source` is omitted (`null`), tapping opens a Camera / Gallery bottom sheet;
+supply `ImageSource.camera` or `ImageSource.gallery` to open that source directly.
+Set `maxSize` (in bytes) to reject uploads heavier than the limit: oversized picks
+preserve the last accepted model value and surface a localized size error (or
+`maxSizeErrorText`) that blocks `saveAndValidate()` until replaced or cleared.
+`Field.images()` appends newly picked files up to `maxImages`, supports removing
+individual thumbnails, and saves an empty `<XFile>[]` list when cleared. Pass an
+optional `picker` (`ImagePicker`) to customize or mock platform selection.
+Use `maxWidth`, `maxHeight`, and `imageQuality` to pass resizing and compression
+options to the picker. Use `previewHeight` to size the preview and `clearable: false`
+to hide the Clear action. The gallery supports individual removal while editable.
+
+#### Native file selectors
+
+Declare a `PlatformFileInput` for one file or a `PlatformFileListInput` for
+multiple files. Both input types and `FilePicker`, `FileType`, and `PlatformFile`
+are available from the package entrypoint.
+
+```dart
+Field.file(
+  form.document,
+  label: const LabelProps(name: 'PDF document'),
+  type: FileType.custom,
+  allowedExtensions: const ['pdf'],
+  maxSize: 10 * 1024 * 1024,
+);
+Field.files(
+  form.attachments,
+  maxFiles: 4,
+  maxSize: 10 * 1024 * 1024,
+);
+```
+
+The native picker accepts any file by default. For custom filters, supply
+extensions without a leading dot. `maxSize` is a per-file limit in bytes.
+A rejected selection preserves the previous value and reports a field error
+until the selection is replaced or cleared. Provide `maxSizeErrorText` to
+override the size-limit message. Multiple selections append in order up to
+`maxFiles`. Clear saves `null` for one file and an empty list for multiple
+files. Use `clearable: false` to hide Clear.
+
+Read contents lazily with `await file.readAsBytes()` or
+`file.readAsByteStream()` for large files. Use these methods for portable access
+because `file.path` can be null, for example on the web.
+
+For a sandboxed macOS host, add the
+`com.apple.security.files.user-selected.read-only` entitlement to both
+`DebugProfile.entitlements` and `Release.entitlements`. See the
+[file_picker setup documentation](https://pub.dev/packages/file_picker) for
+other platform requirements.
+
 #### Custom controls and files
 
 Use the registered field state's `didChange()` and respect `state.enabled`.
-The package displays errors in an `InputDecorator`. No file-picker dependency
-is added; supply your application's picker:
+The package displays errors in an `InputDecorator`. For arbitrary non-image
+files, supply your application's picker:
 
 ```dart
 import 'dart:typed_data';
 
-Field<Uint8List> fileField(Future<Uint8List?> Function() pickFile) =>
+Field<Uint8List> fileField(
+  Uint8ListInput file,
+  Future<Uint8List?> Function() pickFile,
+) =>
     Field.builder<Uint8List>(
-      'file', // Matches an existing Uint8ListInput in your form.
-      label: 'Attachment',
+      file,
+      label: const LabelProps(name: 'Attachment'),
       builder: (context, state) => TextButton(
         onPressed: state.enabled ? () async {
           final bytes = await pickFile();
@@ -746,12 +872,22 @@ DoubleInput price = const DoubleInput.pure(field: 'price');
 ```
 
 #### Uint8ListInput
-For file/image inputs:
+For byte-array file/image inputs:
 
 ```dart
 import 'package:form_builder_z/inputs/uint8_list_input.dart';
 
 Uint8ListInput image = const Uint8ListInput.pure(field: 'image');
+```
+
+#### XFileInput & XFileListInput
+For `image_picker` single and multiple `XFile` image inputs:
+
+```dart
+import 'package:form_builder_z/form_builder_z.dart';
+
+XFileInput avatar = const XFileInput.pure(field: 'avatar');
+XFileListInput gallery = const XFileListInput.pure(field: 'gallery');
 ```
 
 ### Custom Validators

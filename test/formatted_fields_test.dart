@@ -28,17 +28,16 @@ class FormattedForm extends FormEntity {
 void main() {
   testWidgets('selection fields honor model validators, read-only and hiding',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<int>.pure(field: 'picker', validators: [
-        RequiredValidator(errorText: 'Choose picker'),
-      ]),
-      const InputEntity<int>.pure(field: 'radio', validators: [
-        RequiredValidator(errorText: 'Choose radio'),
-      ]),
-      const InputEntity<List<int>>.pure(field: 'chips', validators: [
-        RequiredValidator(errorText: 'Choose chips'),
-      ]),
+    const picker = InputEntity<int>.pure(field: 'picker', validators: [
+      RequiredValidator(errorText: 'Choose picker'),
     ]);
+    const radio = InputEntity<int>.pure(field: 'radio', validators: [
+      RequiredValidator(errorText: 'Choose radio'),
+    ]);
+    const chips = InputEntity<List<int>>.pure(field: 'chips', validators: [
+      RequiredValidator(errorText: 'Choose chips'),
+    ]);
+    final form = FormattedForm([picker, radio, chips]);
     final key = GlobalKey<FormWidgetState>();
     var hidden = false;
     var locked = true;
@@ -46,15 +45,15 @@ void main() {
           key: key,
           form: form,
           declarations: [
-            Field.picker<int>('picker',
+            Field.picker<int>(picker,
                 hidden: hidden,
                 readOnly: locked,
                 options: const [FormBuilderFieldOption(value: 1)]),
-            Field.radio<int>('radio',
+            Field.radio<int>(radio,
                 hidden: hidden,
                 readOnly: locked,
                 options: const [FormBuilderFieldOption(value: 1)]),
-            Field.chips<int>('chips',
+            Field.chips<int>(chips,
                 hidden: hidden,
                 readOnly: locked,
                 options: const [FormBuilderFieldOption(value: 1)]),
@@ -92,16 +91,15 @@ void main() {
   testWidgets(
       'currency edits save amounts, clearing preserves required validation',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<double>.pure(field: 'price', validators: [
-        RequiredValidator(errorText: 'Price required'),
-      ]),
+    const price = InputEntity<double>.pure(field: 'price', validators: [
+      RequiredValidator(errorText: 'Price required'),
     ]);
+    final form = FormattedForm([price]);
     final key = GlobalKey<FormWidgetState>();
     await tester.pumpWidget(host(TestFormWidget(
       key: key,
       form: form,
-      declarations: [Field.currency('price', currency: 'USD', locale: 'en_US')],
+      declarations: [Field.currency(price, currency: 'USD', locale: 'en_US')],
     )));
     expect(key.currentState!.saveAndValidate(), isFalse);
     await tester.pump();
@@ -120,13 +118,12 @@ void main() {
 
   testWidgets('currency handles comma decimals and external model updates',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<double>.pure(field: 'price', value: 1234.5),
-    ]);
+    const price = InputEntity<double>.pure(field: 'price', value: 1234.5);
+    final form = FormattedForm([price]);
     Widget page() => host(TestFormWidget(
           form: form,
           declarations: [
-            Field.currency('price', currency: 'EUR', locale: 'de_DE')
+            Field.currency(price, currency: 'EUR', locale: 'de_DE')
           ],
         ));
     await tester.pumpWidget(page());
@@ -143,15 +140,14 @@ void main() {
 
   testWidgets('invalid currency drafts preserve the last accepted amount',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<double>.pure(field: 'price', value: 12.5),
-    ]);
+    const price = InputEntity<double>.pure(field: 'price', value: 12.5);
+    final form = FormattedForm([price]);
     final key = GlobalKey<FormWidgetState>();
     await tester.pumpWidget(host(TestFormWidget(
       key: key,
       form: form,
       declarations: [
-        Field.currency('price',
+        Field.currency(price,
             currency: 'USD', locale: 'en_US', inputFormatters: [])
       ],
     )));
@@ -170,19 +166,18 @@ void main() {
   testWidgets(
       'masks display formatted text while validating and saving raw characters',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<String>.pure(
-          field: 'code',
-          value: '123456',
-          validators: [
-            MinLengthValidator(6, errorText: 'Need six digits'),
-          ]),
-    ]);
+    const code = InputEntity<String>.pure(
+        field: 'code',
+        value: '123456',
+        validators: [
+          MinLengthValidator(6, errorText: 'Need six digits'),
+        ]);
+    final form = FormattedForm([code]);
     final key = GlobalKey<FormWidgetState>();
     await tester.pumpWidget(host(TestFormWidget(
       key: key,
       form: form,
-      declarations: [Field.mask('code', mask: '###-###', match: r'\d')],
+      declarations: [Field.mask(code, mask: '###-###', match: r'\d')],
     )));
     expect(form.formKey!.currentState!.fields['code']!.value, '123-456');
     expect(key.currentState!.saveAndValidate(), isTrue);
@@ -198,15 +193,14 @@ void main() {
 
   testWidgets('maskReturnValue retains punctuation in the model and form map',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<String>.pure(field: 'code', value: '123-456'),
-    ]);
+    const code = InputEntity<String>.pure(field: 'code', value: '123-456');
+    final form = FormattedForm([code]);
     final key = GlobalKey<FormWidgetState>();
     await tester.pumpWidget(host(TestFormWidget(
       key: key,
       form: form,
       declarations: [
-        Field.mask('code', mask: '###-###', match: r'\d', maskReturnValue: true)
+        Field.mask(code, mask: '###-###', match: r'\d', maskReturnValue: true)
       ],
     )));
     expect(form.formKey!.currentState!.fields['code']!.value, '123-456');
@@ -219,12 +213,11 @@ void main() {
 
   testWidgets('mask editing survives rebuilds and externally patched values',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<String>.pure(field: 'code', value: '123456'),
-    ]);
+    const code = InputEntity<String>.pure(field: 'code', value: '123456');
+    final form = FormattedForm([code]);
     Widget page() => host(TestFormWidget(
           form: form,
-          declarations: [Field.mask('code', mask: '###-###', match: r'\d')],
+          declarations: [Field.mask(code, mask: '###-###', match: r'\d')],
         ));
     await tester.pumpWidget(page());
     final registered = form.formKey!.currentState!.fields['code'];
@@ -247,11 +240,12 @@ void main() {
 
   testWidgets('all existing text factories apply caller formatters in order',
       (tester) async {
-    final form = FormattedForm([
-      for (final name in ['text', 'email', 'password', 'area'])
-        InputEntity<String>.pure(field: name),
-      const InputEntity<double>.pure(field: 'number'),
-    ]);
+    const text = InputEntity<String>.pure(field: 'text');
+    const email = InputEntity<String>.pure(field: 'email');
+    const password = InputEntity<String>.pure(field: 'password');
+    const area = InputEntity<String>.pure(field: 'area');
+    const number = InputEntity<double>.pure(field: 'number');
+    final form = FormattedForm([text, email, password, area, number]);
     final formatters = [
       FilteringTextInputFormatter.digitsOnly,
       LengthLimitingTextInputFormatter(3),
@@ -259,11 +253,11 @@ void main() {
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
       declarations: [
-        Field.text('text', inputFormatters: formatters),
-        Field.email('email', inputFormatters: formatters),
-        Field.password('password', viewable: true, inputFormatters: formatters),
-        Field.textArea('area', inputFormatters: formatters),
-        Field.number('number', inputFormatters: formatters),
+        Field.text(text, inputFormatters: formatters),
+        Field.email(email, inputFormatters: formatters),
+        Field.password(password, viewable: true, inputFormatters: formatters),
+        Field.textArea(area, inputFormatters: formatters),
+        Field.number(number, inputFormatters: formatters),
       ],
     )));
     for (final name in form.values.keys) {
@@ -276,15 +270,14 @@ void main() {
   testWidgets(
       'specialized text fields allow replacing their default formatters',
       (tester) async {
-    final form = FormattedForm([
-      const InputEntity<String>.pure(field: 'url'),
-      const InputEntity<String>.pure(field: 'phone'),
-    ]);
+    const url = InputEntity<String>.pure(field: 'url');
+    const phone = InputEntity<String>.pure(field: 'phone');
+    final form = FormattedForm([url, phone]);
     await tester.pumpWidget(host(TestFormWidget(
       form: form,
       declarations: [
-        Field.url('url', inputFormatters: []),
-        Field.phoneNumber('phone', inputFormatters: []),
+        Field.url(url, inputFormatters: []),
+        Field.phoneNumber(phone, inputFormatters: []),
       ],
     )));
     await enter(tester, 'url', 'some text');

@@ -48,16 +48,27 @@ class ConditionalFormWidget extends FormWidget<ConditionalForm> {
   List<Object> fields() {
     final hidden = form.hasDetails.value != true;
     return [
-      Field.checkbox('hasDetails', label: 'Add details'),
+      Field.checkbox(
+        form.hasDetails,
+        label: const LabelProps(name: 'Add details'),
+      ),
       Field.widget(
         hidden: hidden,
         child: const Text('These values are retained when details are hidden.'),
       ),
       [
-        Field.text('details',
-            label: 'Details', hidden: hidden, readOnly: locked),
-        Field.number('amount',
-            label: 'Amount', hidden: hidden, readOnly: locked),
+        Field.text(
+          form.details,
+          label: const LabelProps(name: 'Details'),
+          hidden: hidden,
+          readOnly: locked,
+        ),
+        Field.number(
+          form.amount,
+          label: const LabelProps(name: 'Amount'),
+          hidden: hidden,
+          readOnly: locked,
+        ),
       ],
     ];
   }

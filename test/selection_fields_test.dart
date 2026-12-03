@@ -12,19 +12,29 @@ const choices = [
   FormBuilderFieldOption(value: 2, child: Text('Two')),
 ];
 
-FormattedForm selectionForm({List<int>? checked, int? choice}) =>
-    FormattedForm([
-      InputEntity<List<int>>.pure(
-        field: 'checked',
-        value: checked,
-        validators: const [RequiredValidator(errorText: 'Check an option')],
-      ),
-      InputEntity<int>.pure(
-        field: 'choice',
-        value: choice,
-        validators: const [RequiredValidator(errorText: 'Choose an option')],
-      ),
-    ]);
+const _checkedInput = InputEntity<List<int>>.pure(
+  field: 'checked',
+  validators: [RequiredValidator(errorText: 'Check an option')],
+);
+const _choiceInput = InputEntity<int>.pure(
+  field: 'choice',
+  validators: [RequiredValidator(errorText: 'Choose an option')],
+);
+
+FormattedForm selectionForm({List<int>? checked, int? choice}) => FormattedForm(
+  [
+    InputEntity<List<int>>.pure(
+      field: 'checked',
+      value: checked,
+      validators: const [RequiredValidator(errorText: 'Check an option')],
+    ),
+    InputEntity<int>.pure(
+      field: 'choice',
+      value: choice,
+      validators: const [RequiredValidator(errorText: 'Choose an option')],
+    ),
+  ],
+);
 
 List<Object> fields({
   bool hidden = false,
@@ -33,7 +43,7 @@ List<Object> fields({
   bool dummy = false,
 }) => [
   Field.checkboxGroup<int>(
-    'checked',
+    _checkedInput,
     options: choices,
     hidden: hidden,
     readOnly: readOnly,
@@ -41,7 +51,7 @@ List<Object> fields({
     dummyValue: dummy ? [2] : null,
   ),
   Field.choiceChips<int>(
-    'choice',
+    _choiceInput,
     options: choices,
     hidden: hidden,
     readOnly: readOnly,
@@ -246,14 +256,14 @@ void main() {
       final source = [...choices];
       final declarations = [
         Field.checkboxGroup<int>(
-          'checked',
+          _checkedInput,
           options: source,
           orientation: OptionsOrientation.vertical,
           spacing: 3,
           runSpacing: 4,
         ),
         Field.choiceChips<int>(
-          'choice',
+          _choiceInput,
           options: source,
           spacing: 5,
           runSpacing: 6,
@@ -282,19 +292,18 @@ void main() {
   testWidgets('latest model validators run after selection changes', (
     tester,
   ) async {
-    final form = FormattedForm([
-      const InputEntity<int>.pure(
-        field: 'choice',
-        validators: [EqualValidator(2, errorText: 'Choose two')],
-      ),
-    ]);
+    const choice = InputEntity<int>.pure(
+      field: 'choice',
+      validators: [EqualValidator(2, errorText: 'Choose two')],
+    );
+    final form = FormattedForm([choice]);
     final key = GlobalKey<FormWidgetState>();
     await tester.pumpWidget(
       host(
         TestFormWidget(
           key: key,
           form: form,
-          declarations: [Field.choiceChips<int>('choice', options: choices)],
+          declarations: [Field.choiceChips<int>(choice, options: choices)],
         ),
       ),
     );

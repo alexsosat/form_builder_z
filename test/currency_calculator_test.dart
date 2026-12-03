@@ -32,6 +32,11 @@ Future<void> done(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+const _priceInput = InputEntity<double>.pure(
+  field: 'price',
+  validators: [RequiredValidator(errorText: 'Price required')],
+);
+
 FormattedForm priceForm([double? value]) => FormattedForm([
   InputEntity<double>.pure(
     field: 'price',
@@ -60,7 +65,7 @@ Widget page(
     onChanged: onChanged,
     declarations: [
       Field.currency(
-        'price',
+        _priceInput,
         currency: currency,
         locale: locale,
         showCalculator: showCalculator,
@@ -172,7 +177,7 @@ void main() {
           form: form,
           declarations: [
             Field.currency(
-              'price',
+              _priceInput,
               currency: 'USD',
               locale: 'en_US',
               showCalculator: calculator,

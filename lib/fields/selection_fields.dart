@@ -1,8 +1,8 @@
 part of 'field.dart';
 
-class _PickerField<T> extends Field<T> {
+class _PickerField<T> extends _InputField<T> {
   const _PickerField({
-    required super.name,
+    required super.entity,
     required this.options,
     required this.clearable,
     super.label,
@@ -12,13 +12,13 @@ class _PickerField<T> extends Field<T> {
     super.readOnly,
     super.dummyValue,
     super.onChanged,
-  }) : super._();
+  });
 
   final List<FormBuilderFieldOption<T>> options;
   final bool clearable;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -26,8 +26,8 @@ class _PickerField<T> extends Field<T> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderField<T>(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     initialValue: inputFor(form).value,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
@@ -53,7 +53,8 @@ class _PickerField<T> extends Field<T> {
                   child:
                       selected?.child ??
                       Text(
-                        state.value?.toString() ?? 'Select ${label ?? name}',
+                        state.value?.toString() ??
+                            'Select ${label?.name ?? entity.field}',
                       ),
                 ),
                 const Icon(Icons.arrow_drop_down),
@@ -76,7 +77,7 @@ class _PickerField<T> extends Field<T> {
           child: Column(
             children: [
               ListTile(
-                title: Text(label ?? name),
+                title: Text(label?.name ?? entity.field),
                 trailing: clearable
                     ? TextButton(
                         onPressed: () =>
@@ -116,9 +117,9 @@ class _PickerSelection<T> {
   final T? value;
 }
 
-class _SwitchField extends Field<bool> {
+class _SwitchField extends _InputField<bool> {
   const _SwitchField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -127,12 +128,12 @@ class _SwitchField extends Field<bool> {
     super.dummyValue,
     super.onChanged,
     required this.title,
-  }) : super._();
+  });
 
   final Widget title;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -140,8 +141,8 @@ class _SwitchField extends Field<bool> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderSwitch(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
     decoration: effectiveDecoration,
@@ -152,9 +153,9 @@ class _SwitchField extends Field<bool> {
   );
 }
 
-class _CheckboxGroupField<T> extends Field<List<T>> {
+class _CheckboxGroupField<T> extends _InputField<List<T>> {
   const _CheckboxGroupField({
-    required super.name,
+    required super.entity,
     required this.options,
     required this.orientation,
     required this.spacing,
@@ -166,7 +167,7 @@ class _CheckboxGroupField<T> extends Field<List<T>> {
     super.readOnly,
     super.dummyValue,
     super.onChanged,
-  }) : super._();
+  });
 
   final List<FormBuilderFieldOption<T>> options;
   final OptionsOrientation orientation;
@@ -174,7 +175,7 @@ class _CheckboxGroupField<T> extends Field<List<T>> {
   final double runSpacing;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -182,8 +183,8 @@ class _CheckboxGroupField<T> extends Field<List<T>> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderCheckboxGroup<T>(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     initialValue: inputFor(form).value,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
@@ -197,9 +198,9 @@ class _CheckboxGroupField<T> extends Field<List<T>> {
   );
 }
 
-class _ChoiceChipsField<T> extends Field<T> {
+class _ChoiceChipsField<T> extends _InputField<T> {
   const _ChoiceChipsField({
-    required super.name,
+    required super.entity,
     required this.options,
     required this.spacing,
     required this.runSpacing,
@@ -210,14 +211,14 @@ class _ChoiceChipsField<T> extends Field<T> {
     super.readOnly,
     super.dummyValue,
     super.onChanged,
-  }) : super._();
+  });
 
   final List<FormBuilderFieldOption<T>> options;
   final double spacing;
   final double runSpacing;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -225,8 +226,8 @@ class _ChoiceChipsField<T> extends Field<T> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderChoiceChips<T>(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     initialValue: inputFor(form).value,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
@@ -245,9 +246,9 @@ class _ChoiceChipsField<T> extends Field<T> {
   );
 }
 
-class _RadioField<T> extends Field<T> {
+class _RadioField<T> extends _InputField<T> {
   const _RadioField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -257,13 +258,13 @@ class _RadioField<T> extends Field<T> {
     super.onChanged,
     required this.options,
     required this.orientation,
-  }) : super._();
+  });
 
   final List<FormBuilderFieldOption<T>> options;
   final OptionsOrientation orientation;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -271,8 +272,8 @@ class _RadioField<T> extends Field<T> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderRadioGroup<T>(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
     decoration: effectiveDecoration,
@@ -284,9 +285,9 @@ class _RadioField<T> extends Field<T> {
   );
 }
 
-class _ChipsField<T> extends Field<List<T>> {
+class _ChipsField<T> extends _InputField<List<T>> {
   const _ChipsField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -297,14 +298,14 @@ class _ChipsField<T> extends Field<List<T>> {
     required this.options,
     required this.spacing,
     required this.runSpacing,
-  }) : super._();
+  });
 
   final List<FormBuilderFieldOption<T>> options;
   final double spacing;
   final double runSpacing;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -312,8 +313,8 @@ class _ChipsField<T> extends Field<List<T>> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => FormBuilderFilterChips<T>(
-    key: ValueKey(name),
-    name: name,
+    key: ValueKey(entity.field),
+    name: entity.field,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
     decoration: effectiveDecoration,
@@ -332,9 +333,9 @@ class _ChipsField<T> extends Field<List<T>> {
   );
 }
 
-class _SliderField extends Field<double> {
+class _SliderField extends _InputField<double> {
   _SliderField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -345,7 +346,7 @@ class _SliderField extends Field<double> {
     required this.min,
     required this.max,
     this.divisions,
-  }) : super._() {
+  }) {
     _checkSliderBounds(min, max, divisions);
   }
 
@@ -354,7 +355,7 @@ class _SliderField extends Field<double> {
   final int? divisions;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -365,12 +366,12 @@ class _SliderField extends Field<double> {
     final value = inputFor(form).value ?? min;
     if (!value.isFinite || value < min || value > max) {
       throw ArgumentError(
-        'Slider "$name" value must be finite and within [$min, $max].',
+        'Slider "${entity.field}" value must be finite and within [$min, $max].',
       );
     }
     return FormBuilderSlider(
-      key: ValueKey(name),
-      name: name,
+      key: ValueKey(entity.field),
+      name: entity.field,
       validator: validator ?? (value) => validateValue(form, value),
       onChanged: onChanged,
       decoration: effectiveDecoration,
@@ -384,9 +385,9 @@ class _SliderField extends Field<double> {
   }
 }
 
-class _RangeSliderField extends Field<RangeValues> {
+class _RangeSliderField extends _InputField<RangeValues> {
   _RangeSliderField({
-    required super.name,
+    required super.entity,
     super.label,
     super.decoration,
     super.enabled,
@@ -397,7 +398,7 @@ class _RangeSliderField extends Field<RangeValues> {
     required this.min,
     required this.max,
     this.divisions,
-  }) : super._() {
+  }) {
     _checkSliderBounds(min, max, divisions);
   }
 
@@ -406,7 +407,7 @@ class _RangeSliderField extends Field<RangeValues> {
   final int? divisions;
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -421,12 +422,12 @@ class _RangeSliderField extends Field<RangeValues> {
         value.end > max ||
         value.start > value.end) {
       throw ArgumentError(
-        'Range slider "$name" value must be ordered and within [$min, $max].',
+        'Range slider "${entity.field}" value must be ordered and within [$min, $max].',
       );
     }
     return FormBuilderRangeSlider(
-      key: ValueKey(name),
-      name: name,
+      key: ValueKey(entity.field),
+      name: entity.field,
       validator: validator ?? (value) => validateValue(form, value),
       onChanged: onChanged,
       decoration: effectiveDecoration,
@@ -447,4 +448,130 @@ void _checkSliderBounds(double min, double max, int? divisions) {
   if (divisions != null && divisions <= 0) {
     throw ArgumentError.value(divisions, 'divisions', 'Must be > 0');
   }
+}
+
+typedef _SelectorBuilder<T, V> = selector_plus.SelectorPlus<V> Function(
+  GlobalKey<selector_plus.SelectorPlusState<V>> key,
+  T? value,
+  bool enabled,
+  InputDecoration decoration,
+  ValueChanged<T?> onChanged,
+);
+
+class _SelectorField<T, V> extends _InputField<T> {
+  const _SelectorField({
+    required super.entity,
+    required this.selectorBuilder,
+    required this.selectedItems,
+    super.label,
+    super.decoration,
+    super.enabled,
+    super.hidden,
+    super.readOnly,
+    super.dummyValue,
+    super.onChanged,
+  });
+
+  final _SelectorBuilder<T, V> selectorBuilder;
+  final List<V> Function(T? value) selectedItems;
+
+  @override
+  Widget _buildControl(
+    BuildContext context, {
+    required FormEntity form,
+    required ValueChanged<Object?> onChanged,
+    required bool formEnabled,
+    required AutovalidateMode autovalidateMode,
+    String? Function(Object?)? validator,
+  }) => FormBuilderField<T>(
+    key: ValueKey(entity.field),
+    name: entity.field,
+    initialValue: inputFor(form).value,
+    validator: validator ?? (value) => validateValue(form, value),
+    onChanged: onChanged,
+    enabled: formEnabled && enabled && !readOnly && !hidden,
+    autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
+    builder: (state) => _SelectorControl<T, V>(
+      value: state.value,
+      enabled: state.widget.enabled,
+      decoration: effectiveDecoration.copyWith(errorText: state.errorText),
+      selectorBuilder: selectorBuilder,
+      selectedItems: selectedItems,
+      onChanged: state.didChange,
+    ),
+  );
+}
+
+class _SelectorControl<T, V> extends StatefulWidget {
+  const _SelectorControl({
+    required this.value,
+    required this.enabled,
+    required this.decoration,
+    required this.selectorBuilder,
+    required this.selectedItems,
+    required this.onChanged,
+  });
+
+  final T? value;
+  final bool enabled;
+  final InputDecoration decoration;
+  final _SelectorBuilder<T, V> selectorBuilder;
+  final List<V> Function(T? value) selectedItems;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  State<_SelectorControl<T, V>> createState() => _SelectorControlState<T, V>();
+}
+
+class _SelectorControlState<T, V> extends State<_SelectorControl<T, V>> {
+  final _selectorKey = GlobalKey<selector_plus.SelectorPlusState<V>>();
+  late final T? _initialValue = widget.value;
+  bool _syncing = false;
+
+  @override
+  void didUpdateWidget(covariant _SelectorControl<T, V> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(
+      widget.selectedItems(oldWidget.value),
+      widget.selectedItems(widget.value),
+    )) {
+      _syncAfterBuild();
+    }
+  }
+
+  void _syncAfterBuild() {
+    // SelectorPlus 1.0.0 notifies the popup's listeners synchronously when its
+    // selection changes. Synchronize outside build while the popup is mounted.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final selector = _selectorKey.currentState;
+      if (!mounted || selector == null) return;
+      final items = widget.selectedItems(widget.value);
+      if (listEquals(selector.getSelectedItems, items)) return;
+      _syncing = true;
+      try {
+        selector.changeSelectedItems(items);
+      } finally {
+        _syncing = false;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeFocus(
+    excluding: !widget.enabled,
+    child: widget.selectorBuilder(
+      _selectorKey,
+      _initialValue,
+      widget.enabled,
+      widget.decoration,
+      (value) {
+        if (_syncing) return;
+        if (widget.enabled) {
+          widget.onChanged(value);
+        } else {
+          _syncAfterBuild();
+        }
+      },
+    ),
+  );
 }

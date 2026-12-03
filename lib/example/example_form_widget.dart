@@ -27,11 +27,11 @@ class ExampleFormWidget extends FormWidget<ExampleForm> {
 
   @override
   List<Object> fields() => [
-        Field.text(
-          form.stringInput.field,
-          label: 'Text',
-          dummyValue: 'Example',
-        ),
-        Field.widget(child: const Divider()),
-      ];
+    Field.text(
+      form.stringInput,
+      label: const LabelProps(name: 'Text'),
+      dummyValue: 'Example',
+    ),
+    Field.widget(child: const Divider()),
+  ];
 }

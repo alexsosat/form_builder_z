@@ -103,11 +103,11 @@ void main() {
           TestFormWidget(
             form: form,
             declarations: [
-              for (final field in definitions())
+              for (final field in definitions(form))
                 if ((field as Field).name == 'number')
-                  Field.number('number', dummyValue: 99)
+                  Field.number(form.number, dummyValue: 99)
                 else if (field.name == 'checkbox')
-                  Field.checkbox('checkbox', dummyValue: true)
+                  Field.checkbox(form.checkbox, dummyValue: true)
                 else
                   field,
             ],

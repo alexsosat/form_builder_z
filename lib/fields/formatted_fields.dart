@@ -2,7 +2,7 @@ part of 'field.dart';
 
 class _CurrencyField extends _NumberField {
   _CurrencyField({
-    required super.name,
+    required super.entity,
     required this.formatter,
     required this.showCalculator,
     this.locale,
@@ -33,7 +33,7 @@ class _CurrencyField extends _NumberField {
       value == null ? null : formatter.formatAmount(value as double);
 
   @override
-  Widget buildField(
+  Widget _buildControl(
     BuildContext context, {
     required FormEntity form,
     required ValueChanged<Object?> onChanged,
@@ -76,7 +76,7 @@ class _CurrencyFieldControlState extends State<_CurrencyFieldControl> {
   _CurrencyCalculatorSession? _session;
 
   FormBuilderFieldState? get _fieldState =>
-      FormBuilder.of(context)?.fields[widget.field.name];
+      FormBuilder.of(context)?.fields[widget.field.entity.field];
 
   bool get _calculatorAvailable =>
       widget.field.showCalculator &&
@@ -136,7 +136,7 @@ class _CurrencyFieldControlState extends State<_CurrencyFieldControl> {
       ),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       builder: (_) => _CurrencyCalculatorSheet(
-        label: field.label ?? field.decoration.labelText ?? field.name,
+        label: field.effectiveLabelText,
         initialValue: initialValue,
         locale: field.locale ?? Intl.getCurrentLocale(),
         fractionDigits: field.formatter.fractionDigits,
@@ -178,8 +178,8 @@ class _CurrencyFieldControlState extends State<_CurrencyFieldControl> {
   Widget build(BuildContext context) {
     final field = widget.field;
     return FormBuilderTextField(
-      key: ValueKey(field.name),
-      name: field.name,
+      key: ValueKey(field.entity.field),
+      name: field.entity.field,
       initialValue: field.encode(field.inputFor(widget.form).value),
       validator:
           widget.validator ??
@@ -364,7 +364,7 @@ class _CurrencyCalculatorSheetState extends State<_CurrencyCalculatorSheet> {
 
 class _MaskField extends _TextField {
   _MaskField({
-    required super.name,
+    required super.entity,
     required String mask,
     required String match,
     required this.maskReturnValue,

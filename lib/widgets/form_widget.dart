@@ -35,7 +35,7 @@ abstract class FormWidget<T extends FormEntity> extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.enabled = true,
     this.useDummyValues = true,
-    this.autovalidateMode = AutovalidateMode.onUserInteraction,
+    this.autovalidateMode = AutovalidateMode.disabled,
     this.onSubmit,
     this.onFailure,
     this.onChanged,

@@ -8,46 +8,74 @@ import 'form_widget_test.dart' show TestFormWidget, host, enter;
 
 class AdditionalFieldsForm extends FormEntity {
   AdditionalFieldsForm({bool empty = false})
-    : _inputs = [
-        InputEntity<double>.pure(
-          field: 'currency',
-          value: empty ? null : 1234.5,
-        ),
-        for (final name in [
-          'words',
-          'sentences',
-          'url',
-          'phone',
-          'mask',
-          'custom',
-        ])
-          InputEntity<String>.pure(field: name),
-        const InputEntity<int>.pure(field: 'picker'),
-        const InputEntity<int>.pure(field: 'radio'),
-        const InputEntity<List<int>>.pure(field: 'chips'),
-        const InputEntity<bool>.pure(field: 'switch'),
-        InputEntity<double>.pure(field: 'slider', value: empty ? null : 0.25),
-        InputEntity<RangeValues>.pure(
-          field: 'range',
-          value: empty ? null : const RangeValues(0.2, 0.8),
-        ),
-      ],
+    : currency = InputEntity<double>.pure(
+        field: 'currency',
+        value: empty ? null : 1234.5,
+      ),
+      slider = InputEntity<double>.pure(
+        field: 'slider',
+        value: empty ? null : 0.25,
+      ),
+      range = InputEntity<RangeValues>.pure(
+        field: 'range',
+        value: empty ? null : const RangeValues(0.2, 0.8),
+      ),
       super(formKey: GlobalKey<FormBuilderState>());
 
-  List<InputEntity> _inputs;
+  InputEntity<double> currency;
+  InputEntity<String> words = const InputEntity<String>.pure(field: 'words');
+  InputEntity<String> sentences = const InputEntity<String>.pure(
+    field: 'sentences',
+  );
+  InputEntity<String> url = const InputEntity<String>.pure(field: 'url');
+  InputEntity<String> phone = const InputEntity<String>.pure(field: 'phone');
+  InputEntity<String> mask = const InputEntity<String>.pure(field: 'mask');
+  InputEntity<String> custom = const InputEntity<String>.pure(field: 'custom');
+  InputEntity<int> picker = const InputEntity<int>.pure(field: 'picker');
+  InputEntity<int> radio = const InputEntity<int>.pure(field: 'radio');
+  InputEntity<List<int>> chips = const InputEntity<List<int>>.pure(
+    field: 'chips',
+  );
+  InputEntity<bool> switchBox = const InputEntity<bool>.pure(field: 'switch');
+  InputEntity<double> slider;
+  InputEntity<RangeValues> range;
   int saves = 0;
   Map<String, dynamic>? lastSave;
 
   @override
-  List<InputEntity> get inputs => _inputs;
+  List<InputEntity> get inputs => [
+    currency,
+    words,
+    sentences,
+    url,
+    phone,
+    mask,
+    custom,
+    picker,
+    radio,
+    chips,
+    switchBox,
+    slider,
+    range,
+  ];
 
   @override
   void save(Map<String, dynamic> values) {
     saves++;
     lastSave = Map.of(values);
-    _inputs = [
-      for (final input in _inputs) input.dirty(value: values[input.field]),
-    ];
+    currency = currency.dirty(value: values['currency'] as double?);
+    words = words.dirty(value: values['words'] as String?);
+    sentences = sentences.dirty(value: values['sentences'] as String?);
+    url = url.dirty(value: values['url'] as String?);
+    phone = phone.dirty(value: values['phone'] as String?);
+    mask = mask.dirty(value: values['mask'] as String?);
+    custom = custom.dirty(value: values['custom'] as String?);
+    picker = picker.dirty(value: values['picker'] as int?);
+    radio = radio.dirty(value: values['radio'] as int?);
+    chips = chips.dirty(value: values['chips'] as List<int>?);
+    switchBox = switchBox.dirty(value: values['switch'] as bool?);
+    slider = slider.dirty(value: values['slider'] as double?);
+    range = range.dirty(value: values['range'] as RangeValues?);
   }
 }
 
@@ -56,13 +84,14 @@ List<FormBuilderFieldOption<int>> options(String prefix) => [
   FormBuilderFieldOption(value: 2, child: Text('$prefix Two')),
 ];
 
-List<Object> declarations({
+List<Object> declarations(
+  AdditionalFieldsForm form, {
   bool hidden = false,
   bool readOnly = false,
   bool dummy = false,
 }) => [
   Field.currency(
-    'currency',
+    form.currency,
     currency: 'USD',
     locale: 'en_US',
     hidden: hidden,
@@ -70,31 +99,31 @@ List<Object> declarations({
     dummyValue: dummy ? 50.25 : null,
   ),
   Field.capitalizeWords(
-    'words',
+    form.words,
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? 'Sample Name' : null,
   ),
   Field.capitalizeSentences(
-    'sentences',
+    form.sentences,
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? 'Sample sentence.' : null,
   ),
   Field.url(
-    'url',
+    form.url,
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? 'https://example.com' : null,
   ),
   Field.phoneNumber(
-    'phone',
+    form.phone,
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? '+1 (212) 555-1234' : null,
   ),
   Field.mask(
-    'mask',
+    form.mask,
     mask: '###-###',
     match: r'\d',
     hidden: hidden,
@@ -102,47 +131,47 @@ List<Object> declarations({
     dummyValue: dummy ? '123456' : null,
   ),
   Field.picker<int>(
-    'picker',
+    form.picker,
     options: options('Picker'),
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? 2 : null,
   ),
   Field.radio<int>(
-    'radio',
+    form.radio,
     options: options('Radio'),
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? 2 : null,
   ),
   Field.chips<int>(
-    'chips',
+    form.chips,
     options: options('Chip'),
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? [1, 2] : null,
   ),
   Field.switchBox(
-    'switch',
-    label: 'Switch',
+    form.switchBox,
+    label: const LabelProps(name: 'Switch'),
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? true : null,
   ),
   Field.slider(
-    'slider',
+    form.slider,
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? 0.75 : null,
   ),
   Field.rangeSlider(
-    'range',
+    form.range,
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? const RangeValues(0.3, 0.7) : null,
   ),
   Field.custom<String>(
-    'custom',
+    form.custom,
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummy ? 'Sample' : null,
@@ -160,7 +189,7 @@ void main() {
     final form = NyloFieldsForm(formKey: GlobalKey<FormBuilderState>());
     final key = GlobalKey<FormWidgetState>();
     await tester.pumpWidget(host(NyloFieldsFormWidget(key: key, form: form)));
-    expect(form.formKey!.currentState!.fields.length, 15);
+    expect(form.formKey!.currentState!.fields.length, 19);
     expect(form.validate(), isTrue);
     expect(form.values['amount'], 150.75);
     expect(form.values['code'], '123456');
@@ -176,7 +205,7 @@ void main() {
   ) async {
     final form = AdditionalFieldsForm();
     await tester.pumpWidget(
-      host(TestFormWidget(form: form, declarations: declarations())),
+      host(TestFormWidget(form: form, declarations: declarations(form))),
     );
     expect(
       form.formKey!.currentState!.fields.keys,
@@ -214,7 +243,7 @@ void main() {
   ) async {
     final form = AdditionalFieldsForm();
     await tester.pumpWidget(
-      host(TestFormWidget(form: form, declarations: declarations())),
+      host(TestFormWidget(form: form, declarations: declarations(form))),
     );
     await enter(tester, 'mask', '123456');
     expect(form.values['mask'], '123456');
@@ -258,7 +287,7 @@ void main() {
   ) async {
     final form = AdditionalFieldsForm();
     await tester.pumpWidget(
-      host(TestFormWidget(form: form, declarations: declarations())),
+      host(TestFormWidget(form: form, declarations: declarations(form))),
     );
     final picker = find.descendant(
       of: find.byKey(const ValueKey('picker')),
@@ -292,7 +321,12 @@ void main() {
   ) async {
     final form = AdditionalFieldsForm(empty: true);
     await tester.pumpWidget(
-      host(TestFormWidget(form: form, declarations: declarations(dummy: true))),
+      host(
+        TestFormWidget(
+          form: form,
+          declarations: declarations(form, dummy: true),
+        ),
+      ),
     );
     expect(form.saves, 1);
     expect(form.values, {
@@ -320,7 +354,10 @@ void main() {
     (tester) async {
       final form = AdditionalFieldsForm();
       Widget page() => host(
-        TestFormWidget(form: form, declarations: declarations(readOnly: true)),
+        TestFormWidget(
+          form: form,
+          declarations: declarations(form, readOnly: true),
+        ),
       );
       await tester.pumpWidget(page());
       expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
@@ -383,7 +420,7 @@ void main() {
       TestFormWidget(
         key: key,
         form: form,
-        declarations: declarations(hidden: hidden),
+        declarations: declarations(form, hidden: hidden),
       ),
     );
     await tester.pumpWidget(page());
@@ -406,13 +443,16 @@ void main() {
   });
 
   test('slider and mask declarations reject invalid configuration', () {
-    expect(() => Field.slider('slider', min: 2, max: 1), throwsArgumentError);
-    expect(() => Field.rangeSlider('range', divisions: 0), throwsArgumentError);
+    const slider = InputEntity<double>.pure(field: 'slider');
+    const range = InputEntity<RangeValues>.pure(field: 'range');
+    const mask = InputEntity<String>.pure(field: 'mask');
+    expect(() => Field.slider(slider, min: 2, max: 1), throwsArgumentError);
+    expect(() => Field.rangeSlider(range, divisions: 0), throwsArgumentError);
     expect(
-      () => Field.slider('slider', max: double.infinity),
+      () => Field.slider(slider, max: double.infinity),
       throwsArgumentError,
     );
-    expect(() => Field.mask('mask', mask: '---'), throwsArgumentError);
+    expect(() => Field.mask(mask, mask: '---'), throwsArgumentError);
   });
 
   testWidgets(
@@ -433,77 +473,80 @@ void main() {
             useDummyValues: false,
             declarations: [
               Field.currency(
-                'currency',
+                form.currency,
                 currency: 'USD',
                 locale: 'en_US',
                 onChanged: (double? v) => record('currency', v),
               ),
               Field.capitalizeWords(
-                'words',
+                form.words,
                 onChanged: (String? v) => record('words', v),
               ),
               Field.capitalizeSentences(
-                'sentences',
+                form.sentences,
                 onChanged: (String? v) => record('sentences', v),
               ),
-              Field.url('url', onChanged: (String? v) => record('url', v)),
+              Field.url(
+                form.url,
+                onChanged: (String? v) => record('url', v),
+              ),
               Field.phoneNumber(
-                'phone',
+                form.phone,
                 defaultCountryCode: 'US',
                 onChanged: (String? v) => record('phone', v),
               ),
               Field.mask(
-                'mask',
+                form.mask,
                 mask: '###-###',
                 match: r'\d',
                 onChanged: (String? v) => record('mask', v),
               ),
               Field.mask(
-                'maskedRaw',
+                form.maskedRaw,
                 mask: '###-###',
                 match: r'\d',
                 maskReturnValue: true,
                 onChanged: (String? v) => record('maskedRaw', v),
               ),
               Field.picker<int>(
-                'picker',
+                form.picker,
                 options: options('Picker'),
                 onChanged: (int? v) => record('picker', v),
               ),
               Field.checkboxGroup<int>(
-                'checkboxGroup',
+                form.checkboxGroup,
                 options: options('Group'),
                 onChanged: (List<int>? v) => record('checkboxGroup', v),
               ),
               Field.choiceChips<int>(
-                'choiceChips',
+                form.choiceChips,
                 options: options('ChoiceChip'),
                 onChanged: (int? v) => record('choiceChips', v),
               ),
               Field.radio<int>(
-                'radio',
+                form.radio,
                 options: options('Radio'),
                 onChanged: (int? v) => record('radio', v),
               ),
               Field.chips<int>(
-                'chips',
+                form.chips,
                 options: options('Chip'),
                 onChanged: (List<int>? v) => record('chips', v),
               ),
               Field.switchBox(
-                'switch',
+                form.switchBox,
                 onChanged: (bool? v) => record('switch', v),
               ),
               Field.slider(
-                'slider',
+                form.slider,
                 onChanged: (double? v) => record('slider', v),
               ),
               Field.rangeSlider(
-                'range',
+                form.range,
                 onChanged: (RangeValues? v) => record('range', v),
               ),
               Field.custom<String>(
-                'custom',
+                form.custom,
                 onChanged: (String? v) => record('custom', v),
                 builder: (_, state) => TextButton(
                   onPressed: () => state.didChange('CustomValue'),
@@ -586,41 +629,82 @@ void main() {
 }
 
 class _AllSpecializedFieldsForm extends FormEntity {
-  _AllSpecializedFieldsForm({super.formKey})
-    : _inputs = [
-        const InputEntity<double>.pure(field: 'currency'),
-        for (final name in [
-          'words',
-          'sentences',
-          'url',
-          'phone',
-          'mask',
-          'maskedRaw',
-          'custom',
-        ])
-          InputEntity<String>.pure(field: name),
-        const InputEntity<int>.pure(field: 'picker'),
-        const InputEntity<List<int>>.pure(field: 'checkboxGroup'),
-        const InputEntity<int>.pure(field: 'choiceChips'),
-        const InputEntity<int>.pure(field: 'radio'),
-        const InputEntity<List<int>>.pure(field: 'chips'),
-        const InputEntity<bool>.pure(field: 'switch'),
-        const InputEntity<double>.pure(field: 'slider', value: 0.25),
-        const InputEntity<RangeValues>.pure(
-          field: 'range',
-          value: RangeValues(0.2, 0.8),
-        ),
-      ];
+  _AllSpecializedFieldsForm({super.formKey});
 
-  List<InputEntity> _inputs;
+  InputEntity<double> currency = const InputEntity<double>.pure(
+    field: 'currency',
+  );
+  InputEntity<String> words = const InputEntity<String>.pure(field: 'words');
+  InputEntity<String> sentences = const InputEntity<String>.pure(
+    field: 'sentences',
+  );
+  InputEntity<String> url = const InputEntity<String>.pure(field: 'url');
+  InputEntity<String> phone = const InputEntity<String>.pure(field: 'phone');
+  InputEntity<String> mask = const InputEntity<String>.pure(field: 'mask');
+  InputEntity<String> maskedRaw = const InputEntity<String>.pure(
+    field: 'maskedRaw',
+  );
+  InputEntity<String> custom = const InputEntity<String>.pure(field: 'custom');
+  InputEntity<int> picker = const InputEntity<int>.pure(field: 'picker');
+  InputEntity<List<int>> checkboxGroup = const InputEntity<List<int>>.pure(
+    field: 'checkboxGroup',
+  );
+  InputEntity<int> choiceChips = const InputEntity<int>.pure(
+    field: 'choiceChips',
+  );
+  InputEntity<int> radio = const InputEntity<int>.pure(field: 'radio');
+  InputEntity<List<int>> chips = const InputEntity<List<int>>.pure(
+    field: 'chips',
+  );
+  InputEntity<bool> switchBox = const InputEntity<bool>.pure(field: 'switch');
+  InputEntity<double> slider = const InputEntity<double>.pure(
+    field: 'slider',
+    value: 0.25,
+  );
+  InputEntity<RangeValues> range = const InputEntity<RangeValues>.pure(
+    field: 'range',
+    value: RangeValues(0.2, 0.8),
+  );
 
   @override
-  List<InputEntity> get inputs => _inputs;
+  List<InputEntity> get inputs => [
+    currency,
+    words,
+    sentences,
+    url,
+    phone,
+    mask,
+    maskedRaw,
+    custom,
+    picker,
+    checkboxGroup,
+    choiceChips,
+    radio,
+    chips,
+    switchBox,
+    slider,
+    range,
+  ];
 
   @override
   void save(Map<String, dynamic> values) {
-    _inputs = [
-      for (final input in _inputs) input.dirty(value: values[input.field]),
-    ];
+    currency = currency.dirty(value: values['currency'] as double?);
+    words = words.dirty(value: values['words'] as String?);
+    sentences = sentences.dirty(value: values['sentences'] as String?);
+    url = url.dirty(value: values['url'] as String?);
+    phone = phone.dirty(value: values['phone'] as String?);
+    mask = mask.dirty(value: values['mask'] as String?);
+    maskedRaw = maskedRaw.dirty(value: values['maskedRaw'] as String?);
+    custom = custom.dirty(value: values['custom'] as String?);
+    picker = picker.dirty(value: values['picker'] as int?);
+    checkboxGroup = checkboxGroup.dirty(
+      value: values['checkboxGroup'] as List<int>?,
+    );
+    choiceChips = choiceChips.dirty(value: values['choiceChips'] as int?);
+    radio = radio.dirty(value: values['radio'] as int?);
+    chips = chips.dirty(value: values['chips'] as List<int>?);
+    switchBox = switchBox.dirty(value: values['switch'] as bool?);
+    slider = slider.dirty(value: values['slider'] as double?);
+    range = range.dirty(value: values['range'] as RangeValues?);
   }
 }
