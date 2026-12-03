@@ -11,6 +11,7 @@ class _PickerField<T> extends Field<T> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
   }) : super._();
 
   final List<FormBuilderFieldOption<T>> options;
@@ -124,6 +125,7 @@ class _SwitchField extends Field<bool> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     required this.title,
   }) : super._();
 
@@ -163,6 +165,7 @@ class _CheckboxGroupField<T> extends Field<List<T>> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
   }) : super._();
 
   final List<FormBuilderFieldOption<T>> options;
@@ -206,6 +209,7 @@ class _ChoiceChipsField<T> extends Field<T> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
   }) : super._();
 
   final List<FormBuilderFieldOption<T>> options;
@@ -250,6 +254,7 @@ class _RadioField<T> extends Field<T> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     required this.options,
     required this.orientation,
   }) : super._();
@@ -288,6 +293,7 @@ class _ChipsField<T> extends Field<List<T>> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     required this.options,
     required this.spacing,
     required this.runSpacing,
@@ -335,6 +341,7 @@ class _SliderField extends Field<double> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     required this.min,
     required this.max,
     this.divisions,
@@ -386,6 +393,7 @@ class _RangeSliderField extends Field<RangeValues> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     required this.min,
     required this.max,
     this.divisions,

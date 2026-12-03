@@ -22,6 +22,7 @@ sealed class Field<T> {
     this.hidden = false,
     this.readOnly = false,
     this.dummyValue,
+    this.onChanged,
   });
 
   /// Text presentation. Validation is supplied by the existing model input.
@@ -33,6 +34,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     int? maxLines = 1,
     TextInputType? keyboardType,
     TextInputAction? textInputAction,
@@ -46,6 +48,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     maxLines: maxLines,
     keyboardType: keyboardType,
     inputFormatters: List.unmodifiable(inputFormatters),
@@ -61,6 +64,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     TextInputAction? textInputAction,
     List<TextInputFormatter> inputFormatters = const [],
   }) => _TextField(
@@ -71,6 +75,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     keyboardType: TextInputType.emailAddress,
     inputFormatters: List.unmodifiable(inputFormatters),
     textInputAction: textInputAction,
@@ -86,6 +91,7 @@ sealed class Field<T> {
     bool readOnly = false,
     bool viewable = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     TextInputAction? textInputAction,
     List<TextInputFormatter> inputFormatters = const [],
   }) => _TextField(
@@ -96,6 +102,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     obscureText: true,
     viewable: viewable,
     inputFormatters: List.unmodifiable(inputFormatters),
@@ -110,6 +117,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     int? maxLines = 4,
     List<TextInputFormatter> inputFormatters = const [],
     TextCapitalization textCapitalization = TextCapitalization.none,
@@ -121,6 +129,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     maxLines: maxLines,
     inputFormatters: List.unmodifiable(inputFormatters),
     textCapitalization: textCapitalization,
@@ -135,6 +144,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     double? dummyValue,
+    ValueChanged<double?>? onChanged,
     String parseErrorText = 'Enter a valid number',
     List<TextInputFormatter> inputFormatters = const [],
     TextInputType keyboardType = const TextInputType.numberWithOptions(
@@ -149,6 +159,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     parseErrorText: parseErrorText,
     inputFormatters: List.unmodifiable(inputFormatters),
     keyboardType: keyboardType,
@@ -163,6 +174,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     bool? dummyValue,
+    ValueChanged<bool?>? onChanged,
   }) => _CheckboxField(
     name: name,
     label: label,
@@ -172,6 +184,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
   );
 
   static Field<DateTime> date(
@@ -182,6 +195,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     DateTime? dummyValue,
+    ValueChanged<DateTime?>? onChanged,
     DateTime? firstDate,
     DateTime? lastDate,
   }) => _DateTimeField(
@@ -192,6 +206,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     inputType: InputType.date,
     firstDate: firstDate,
     lastDate: lastDate,
@@ -205,6 +220,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     DateTime? dummyValue,
+    ValueChanged<DateTime?>? onChanged,
     DateTime? firstDate,
     DateTime? lastDate,
   }) => _DateTimeField(
@@ -215,6 +231,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     firstDate: firstDate,
     lastDate: lastDate,
   );
@@ -229,6 +246,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     DateTimeRange? dummyValue,
+    ValueChanged<DateTimeRange?>? onChanged,
   }) => _DateRangeField(
     name: name,
     label: label,
@@ -237,6 +255,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     firstDate: firstDate,
     lastDate: lastDate,
   );
@@ -250,6 +269,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     V? dummyValue,
+    ValueChanged<V?>? onChanged,
   }) => _DropdownField<V>(
     name: name,
     label: label,
@@ -258,6 +278,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     items: List.unmodifiable(items),
   );
 
@@ -275,6 +296,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     V? dummyValue,
+    ValueChanged<V?>? onChanged,
   }) => _CustomField<V>(
     name: name,
     label: label,
@@ -283,6 +305,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     builder: builder,
   );
 
@@ -294,6 +317,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _TextField(
@@ -304,6 +328,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     keyboardType: TextInputType.text,
     textCapitalization: TextCapitalization.words,
     textInputAction: textInputAction,
@@ -320,6 +345,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _TextField(
@@ -330,6 +356,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     keyboardType: TextInputType.text,
     textCapitalization: TextCapitalization.sentences,
     textInputAction: textInputAction,
@@ -346,6 +373,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
   }) => _TextField(
@@ -356,6 +384,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     keyboardType: TextInputType.url,
     textCapitalization: TextCapitalization.none,
     textInputAction: textInputAction,
@@ -372,6 +401,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     String? defaultCountryCode,
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
@@ -383,6 +413,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     keyboardType: TextInputType.phone,
     textCapitalization: TextCapitalization.none,
     textInputAction: textInputAction,
@@ -410,6 +441,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     double? dummyValue,
+    ValueChanged<double?>? onChanged,
     List<TextInputFormatter>? inputFormatters,
   }) {
     final formatter = FormInputFormatters.currency(
@@ -425,6 +457,7 @@ sealed class Field<T> {
       hidden: hidden,
       readOnly: readOnly,
       dummyValue: dummyValue,
+      onChanged: onChanged,
       formatter: formatter,
       showCalculator: showCalculator,
       locale: locale,
@@ -444,6 +477,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     String? dummyValue,
+    ValueChanged<String?>? onChanged,
     TextInputType? keyboardType,
     TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
@@ -455,6 +489,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     mask: mask,
     match: match,
     maskReturnValue: maskReturnValue,
@@ -472,6 +507,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     V? dummyValue,
+    ValueChanged<V?>? onChanged,
     bool clearable = true,
   }) => _PickerField<V>(
     name: name,
@@ -481,6 +517,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     options: List.unmodifiable(options),
     clearable: clearable,
   );
@@ -495,6 +532,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     List<V>? dummyValue,
+    ValueChanged<List<V>?>? onChanged,
     OptionsOrientation orientation = OptionsOrientation.wrap,
     double spacing = 8,
     double runSpacing = 8,
@@ -506,6 +544,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     options: List.unmodifiable(options),
     orientation: orientation,
     spacing: spacing,
@@ -522,6 +561,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     V? dummyValue,
+    ValueChanged<V?>? onChanged,
     double spacing = 8,
     double runSpacing = 8,
   }) => _ChoiceChipsField<V>(
@@ -532,6 +572,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     options: List.unmodifiable(options),
     spacing: spacing,
     runSpacing: runSpacing,
@@ -546,6 +587,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     V? dummyValue,
+    ValueChanged<V?>? onChanged,
     OptionsOrientation orientation = OptionsOrientation.wrap,
   }) => _RadioField<V>(
     name: name,
@@ -555,6 +597,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     options: List.unmodifiable(options),
     orientation: orientation,
   );
@@ -569,6 +612,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     List<V>? dummyValue,
+    ValueChanged<List<V>?>? onChanged,
     double spacing = 8,
     double runSpacing = 8,
   }) => _ChipsField<V>(
@@ -579,6 +623,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     options: List.unmodifiable(options),
     spacing: spacing,
     runSpacing: runSpacing,
@@ -592,6 +637,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     bool? dummyValue,
+    ValueChanged<bool?>? onChanged,
     Widget? title,
   }) => _SwitchField(
     name: name,
@@ -601,6 +647,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     title: title ?? Text(label ?? name),
   );
 
@@ -612,6 +659,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     double? dummyValue,
+    ValueChanged<double?>? onChanged,
     double min = 0,
     double max = 1,
     int? divisions,
@@ -623,6 +671,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     min: min,
     max: max,
     divisions: divisions,
@@ -636,6 +685,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     RangeValues? dummyValue,
+    ValueChanged<RangeValues?>? onChanged,
     double min = 0,
     double max = 1,
     int? divisions,
@@ -647,6 +697,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
     min: min,
     max: max,
     divisions: divisions,
@@ -666,6 +717,7 @@ sealed class Field<T> {
     bool hidden = false,
     bool readOnly = false,
     V? dummyValue,
+    ValueChanged<V?>? onChanged,
   }) => Field.builder<V>(
     name,
     builder: builder,
@@ -675,6 +727,7 @@ sealed class Field<T> {
     hidden: hidden,
     readOnly: readOnly,
     dummyValue: dummyValue,
+    onChanged: onChanged,
   );
 
   /// Embed content without adding a model input or a submitted value.
@@ -704,6 +757,12 @@ sealed class Field<T> {
   /// Debug-only autofill for pure, empty inputs. Null means no dummy value.
   /// Used once per form instance when FormWidget.useDummyValues is enabled.
   final T? dummyValue;
+
+  /// Invoked after user edits save the updated value into the form.
+  final ValueChanged<T?>? onChanged;
+
+  /// Invokes [onChanged] with the current model value for [form].
+  void notifyChanged(FormEntity form) => onChanged?.call(inputFor(form).value);
 
   /// Text controls use native read-only behavior to allow selection and copying.
   bool get supportsReadOnlySelection => false;
@@ -760,6 +819,7 @@ class _TextField extends Field<String> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     this.obscureText = false,
     this.viewable = false,
     this.inputFormatters = const [],
@@ -878,6 +938,7 @@ class _NumberField extends Field<double> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     this.parseErrorText = 'Enter a valid number',
     this.inputFormatters = const [],
     this.keyboardType = const TextInputType.numberWithOptions(
@@ -945,6 +1006,7 @@ class _CheckboxField extends Field<bool> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
   }) : super._();
 
   final Widget title;
@@ -979,6 +1041,7 @@ class _DateTimeField extends Field<DateTime> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
     this.inputType = InputType.both,
     this.firstDate,
     this.lastDate,
@@ -1022,6 +1085,7 @@ class _DateRangeField extends Field<DateTimeRange> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
   }) : super._();
 
   final DateTime firstDate;
@@ -1059,6 +1123,7 @@ class _DropdownField<T> extends Field<T> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
   }) : super._();
 
   final List<DropdownMenuItem<T>> items;
@@ -1096,6 +1161,7 @@ class _CustomField<T> extends Field<T> {
     super.hidden,
     super.readOnly,
     super.dummyValue,
+    super.onChanged,
   }) : super._();
 
   final Widget Function(

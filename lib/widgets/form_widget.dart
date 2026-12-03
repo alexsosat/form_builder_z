@@ -210,6 +210,18 @@ class FormWidgetState extends State<FormWidget> {
     _lastValues = Map.of(widget.form.values);
   }
 
+  Map<String, dynamic> _collectModelChanges(FormEntity form) {
+    final current = form.values;
+    final changes = <String, dynamic>{};
+    for (final field in _fields) {
+      if (_lastValues[field.name] != current[field.name]) {
+        changes[field.name] = field.encode(current[field.name]);
+      }
+    }
+    _lastValues = Map.of(current);
+    return changes;
+  }
+
   @override
   void didUpdateWidget(covariant FormWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -228,15 +240,7 @@ class FormWidgetState extends State<FormWidget> {
       _revision++;
       return;
     }
-    final current = widget.form.values;
-    final changes = <String, dynamic>{};
-    for (final field in _fields) {
-      if (_lastValues[field.name] != current[field.name]) {
-        changes[field.name] = field.encode(current[field.name]);
-      }
-    }
-    _lastValues = Map.of(current);
-    _pendingChanges.addAll(changes);
+    _pendingChanges.addAll(_collectModelChanges(widget.form));
     if (_pendingChanges.isNotEmpty && !_syncScheduled) {
       _syncScheduled = true;
       final revision = _revision;
@@ -300,13 +304,23 @@ class FormWidgetState extends State<FormWidget> {
     if (_syncing) return;
     _requireRegisteredFields();
     _applyPendingChanges(editedField: name);
-    widget.form.save(_typedValues());
-    _lastValues = Map.of(widget.form.values);
+    final form = widget.form;
+    final editedField = _fields.firstWhere((field) => field.name == name);
+    form.save(_typedValues());
+    _lastValues = Map.of(form.values);
     _readFields();
     setState(() {});
     final state = _formKey.currentState?.fields[name];
     if (state?.hasError ?? false) state!.validate(focusOnInvalid: false);
-    widget.onChanged?.call(name, widget.form.values[name]);
+    editedField.notifyChanged(form);
+    widget.onChanged?.call(name, form.values[name]);
+    if (!mounted || !identical(form, widget.form)) return;
+    final changes = _collectModelChanges(form);
+    if (changes.isNotEmpty) {
+      _pendingChanges.addAll(changes);
+      _applyPendingChanges();
+      _readFields();
+    }
   }
 
   /// Checks visible fields, including conversion errors. Hidden values are saved
