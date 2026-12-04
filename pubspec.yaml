@@ -23,6 +23,7 @@ dependencies:
   intl: any
 
 dev_dependencies:
+  shared_preferences_platform_interface: ^2.4.1
   flutter_lints: ^4.0.0
   intl_utils: ^2.8.14
   flutter_test:

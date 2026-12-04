@@ -358,7 +358,7 @@ Field.rangeSlider(form.budget, min: 0, max: 100);
 
 Use `selector()` and `selectorMulti()` for searchable popups. The `items`
 callback accepts the search filter and optional pagination parameters and can
-return a list or a future. Both fields default to a menu popup.
+return a list or a future. Both fields default to a modal bottom sheet.
 
 ```dart
 Field.selector<String>(
@@ -378,6 +378,37 @@ Field.selectorMulti<String>(
 
 Clearing a single selection saves `null`. Clearing a multiple selection saves an
 empty list.
+
+Pass one controller to each field you want to control from another widget:
+
+```dart
+final countrySelector = SelectorFieldController<String, String>();
+final interestsSelector = SelectorFieldController<String, List<String>>();
+
+Field.selector<String>(
+  form.country,
+  controller: countrySelector,
+  items: (filter, _) => ['Mexico', 'United States'],
+);
+Field.selectorMulti<String>(
+  form.interests,
+  controller: interestsSelector,
+  items: (filter, _) => ['Dart', 'Flutter'],
+);
+
+// Call from event handlers after the fields mount.
+countrySelector.maybeOpen(); // Opens only when the form value is null.
+interestsSelector.setValue(['Dart']);
+final items = await interestsSelector.retrieveItems();
+```
+
+Pass `filterDisabledItems: true` to exclude disabled results. Pass
+`autoSelectIfOneItem: true` to select the sole result after any filtering.
+
+Use `open()` to open regardless of selection. Use `pin(item)` and
+`unpin(item)` while the popup is open with `PinnedItemsProps` configured and
+`showPinnedItems: true`. The controller methods that return `bool` report
+whether the command was accepted. For pinning, storage is handled by SelectorPlus.
 
 Sliders default to bounds `0..1`. A missing value displays `min` for a slider
 or the full range for a range slider, without saving during mounting. The

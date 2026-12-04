@@ -541,6 +541,7 @@ sealed class Field<T> {
   static Field<V> selector<V>(
     InputEntity<V?> entity, {
     required selector_plus.SelectorPlusOnFind<V> items,
+    SelectorFieldController<V, V>? controller,
     LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
@@ -559,6 +560,7 @@ sealed class Field<T> {
         const selector_plus.DropdownSuffixProps(),
   }) => _SelectorField<V, V>(
     entity: entity,
+    controller: controller,
     label: label,
     decoration: decoration,
     enabled: enabled,
@@ -590,6 +592,7 @@ sealed class Field<T> {
   static Field<List<V>> selectorMulti<V>(
     InputEntity<List<V>?> entity, {
     required selector_plus.SelectorPlusOnFind<V> items,
+    SelectorFieldController<V, List<V>>? controller,
     LabelProps? label,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
@@ -608,6 +611,7 @@ sealed class Field<T> {
         const selector_plus.DropdownSuffixProps(),
   }) => _SelectorField<List<V>, V>(
     entity: entity,
+    controller: controller,
     label: label,
     decoration: decoration,
     enabled: enabled,

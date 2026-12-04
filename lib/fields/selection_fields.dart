@@ -450,6 +450,70 @@ void _checkSliderBounds(double min, double max, int? divisions) {
   }
 }
 
+/// Controls a mounted selector field. [Item] is the option type and [Value]
+/// is the form value type (an item for single selection or a list for multiple).
+class SelectorFieldController<Item, Value> {
+  _SelectorControlState<Value, Item>? _control;
+
+  /// Opens the enabled field's popup.
+  bool open() => _control?._open() ?? false;
+
+  /// Opens the enabled field's popup only when its form value is null.
+  bool maybeOpen() => _control?._open(onlyIfNull: true) ?? false;
+
+  /// Dismisses the popup without committing pending selections.
+  bool close() => _control?._close() ?? false;
+
+  /// Forwards a pin request to the open popup when pinning is configured.
+  bool pin(Item item) => _control?._changePin(item, pin: true) ?? false;
+
+  /// Forwards an unpin request to the open popup when pinning is configured.
+  bool unpin(Item item) => _control?._changePin(item, pin: false) ?? false;
+
+  /// Updates the registered form value through its normal change handling.
+  bool setValue(Value? value) {
+    final control = _control;
+    if (control == null) return false;
+    control.widget.onChanged(value);
+    return true;
+  }
+
+  /// Retrieves items from a mounted selector.
+  ///
+  /// When [filterDisabledItems] is true, excludes items disabled by the popup's
+  /// predicate. When [autoSelectIfOneItem] is true, the selector selects the
+  /// sole remaining item, replacing any existing selection.
+  Future<List<Item>> retrieveItems({
+    String filter = '',
+    bool autoSelectIfOneItem = false,
+    bool filterDisabledItems = false,
+  }) async {
+    final selector = _control?._selectorKey.currentState;
+    if (selector == null) {
+      throw StateError('The selector field controller is not attached.');
+    }
+    return await selector.retrieveItems(
+          filter: filter,
+          autoSelectIfOneItem: autoSelectIfOneItem,
+          filterDisabledItems: filterDisabledItems,
+        ) ??
+        <Item>[];
+  }
+
+  void _attach(_SelectorControlState<Value, Item> control) {
+    if (_control != null && !identical(_control, control)) {
+      throw StateError(
+        'A selector field controller can control one field at a time.',
+      );
+    }
+    _control = control;
+  }
+
+  void _detach(_SelectorControlState<Value, Item> control) {
+    if (identical(_control, control)) _control = null;
+  }
+}
+
 typedef _SelectorBuilder<T, V> = selector_plus.SelectorPlus<V> Function(
   GlobalKey<selector_plus.SelectorPlusState<V>> key,
   T? value,
@@ -463,6 +527,7 @@ class _SelectorField<T, V> extends _InputField<T> {
     required super.entity,
     required this.selectorBuilder,
     required this.selectedItems,
+    this.controller,
     super.label,
     super.decoration,
     super.enabled,
@@ -472,6 +537,7 @@ class _SelectorField<T, V> extends _InputField<T> {
     super.onChanged,
   });
 
+  final SelectorFieldController<V, T>? controller;
   final _SelectorBuilder<T, V> selectorBuilder;
   final List<V> Function(T? value) selectedItems;
 
@@ -493,6 +559,8 @@ class _SelectorField<T, V> extends _InputField<T> {
     autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
     builder: (state) => _SelectorControl<T, V>(
       value: state.value,
+      readValue: () => state.value,
+      controller: controller,
       enabled: state.widget.enabled,
       decoration: effectiveDecoration.copyWith(errorText: state.errorText),
       selectorBuilder: selectorBuilder,
@@ -505,6 +573,8 @@ class _SelectorField<T, V> extends _InputField<T> {
 class _SelectorControl<T, V> extends StatefulWidget {
   const _SelectorControl({
     required this.value,
+    required this.readValue,
+    required this.controller,
     required this.enabled,
     required this.decoration,
     required this.selectorBuilder,
@@ -513,6 +583,8 @@ class _SelectorControl<T, V> extends StatefulWidget {
   });
 
   final T? value;
+  final T? Function() readValue;
+  final SelectorFieldController<V, T>? controller;
   final bool enabled;
   final InputDecoration decoration;
   final _SelectorBuilder<T, V> selectorBuilder;
@@ -527,10 +599,71 @@ class _SelectorControlState<T, V> extends State<_SelectorControl<T, V>> {
   final _selectorKey = GlobalKey<selector_plus.SelectorPlusState<V>>();
   late final T? _initialValue = widget.value;
   bool _syncing = false;
+  bool _opening = false;
+  WeakReference<selector_plus.SelectorPlusPopupState<V>>? _closingPopup;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?._attach(this);
+  }
+
+  bool _open({bool onlyIfNull = false}) {
+    final selector = _selectorKey.currentState;
+    if (selector == null ||
+        !widget.enabled ||
+        _opening ||
+        selector.getPopupState != null ||
+        (onlyIfNull && widget.readValue() != null)) {
+      return false;
+    }
+    _opening = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _opening = false);
+    selector.openSelectorPlus();
+    return true;
+  }
+
+  bool _close() {
+    final selector = _selectorKey.currentState;
+    final popup = selector?.getPopupState;
+    if (!_canOperateOn(popup)) return false;
+    _closingPopup = WeakReference(popup!);
+    selector!.closeSelectorPlus();
+    return true;
+  }
+
+  bool _changePin(V item, {required bool pin}) {
+    final selector = _selectorKey.currentState;
+    if (!_canOperateOn(selector?.getPopupState) ||
+        selector!.widget.popupProps.pinnedItemsProps?.showPinnedItems != true) {
+      return false;
+    }
+    if (pin) {
+      selector.popupAddPinnedItem(item);
+    } else {
+      selector.popupRemovePinnedItem(item);
+    }
+    return true;
+  }
+
+  bool _canOperateOn(selector_plus.SelectorPlusPopupState<V>? popup) =>
+      popup != null &&
+      !identical(popup, _closingPopup?.target) &&
+      ModalRoute.of(popup.context)?.isCurrent != false;
+
+  @override
+  void dispose() {
+    widget.controller?._detach(this);
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(covariant _SelectorControl<T, V> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(widget.controller, oldWidget.controller)) {
+      widget.controller?._attach(this);
+      oldWidget.controller?._detach(this);
+    }
     if (!listEquals(
       widget.selectedItems(oldWidget.value),
       widget.selectedItems(widget.value),
