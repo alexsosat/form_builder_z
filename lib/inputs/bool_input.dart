@@ -1,6 +1,5 @@
-import "package:form_builder_validators/form_builder_validators.dart";
-
 import "../models/input_entity.dart";
+import "../validators/src/base_validator.dart";
 
 /// Input that handles a boolean (checkbox) input field
 class BoolInput extends InputEntity<bool> {

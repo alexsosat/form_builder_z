@@ -56,16 +56,7 @@ class _FileField<T> extends _InputField<T> {
   String? sizeError(Iterable<PlatformFile> files) {
     final limit = maxSize;
     if (limit == null) return null;
-    for (final file in files) {
-      final length = _lengthFor(file);
-      if (!length.complete) return 'Checking file size…';
-      final bytes = length.bytes;
-      if (bytes == null) return 'Unable to determine file size';
-      if (bytes > limit) {
-        return _formatFileSizeError(bytes, limit, maxSizeErrorText);
-      }
-    }
-    return null;
+    return fileByteSizeError(files, limit, maxSizeErrorText);
   }
 
   @override
@@ -115,7 +106,7 @@ class _FileFieldControl<T> extends StatefulWidget {
 }
 
 class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
-  final _pendingLengths = <_FileLength>{};
+  final _lengthWatcher = _FileLengthWatcher();
   bool _picking = false;
   int _revision = 0;
 
@@ -182,7 +173,9 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
 
       final candidates = remaining == null ? picked : picked.take(remaining);
       if (field.maxSize != null) {
-        await Future.wait(candidates.map((file) => _lengthFor(file).pending));
+        await Future.wait(
+          candidates.map((file) => fileByteLength(file).pending),
+        );
         if (!isCurrent()) return;
         final error = widget.field.sizeError(candidates);
         if (error != null) {
@@ -194,26 +187,6 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
       state.didChange(field.asValue(next));
     } finally {
       _picking = false;
-    }
-  }
-
-  void _watchLengths(
-    FormBuilderFieldState<FormBuilderField<T>, T> state,
-    List<PlatformFile> files,
-  ) {
-    for (final file in files) {
-      final length = _lengthFor(file);
-      if (length.complete || !_pendingLengths.add(length)) continue;
-      length.pending.then((_) {
-        _pendingLengths.remove(length);
-        if (!mounted || !state.mounted || widget.field.hidden) return;
-        if (state.hasError &&
-            widget.field
-                .asFiles(state.value)
-                .any((value) => identical(file, value))) {
-          state.validate(focusOnInvalid: false);
-        }
-      });
     }
   }
 
@@ -232,7 +205,24 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
         final state =
             fieldState as FormBuilderFieldState<FormBuilderField<T>, T>;
         final files = field.asFiles(state.value);
-        if (!field.hidden && field.maxSize != null) _watchLengths(state, files);
+        if (!field.hidden) {
+          _lengthWatcher.watch(
+            state,
+            files,
+            resolve:
+                field.maxSize != null ||
+                field
+                    .inputFor(widget.form)
+                    .validators
+                    .any((validator) => validator is PickedFileSizeValidator),
+            isCurrent: (value) =>
+                mounted &&
+                !widget.field.hidden &&
+                widget.field
+                    .asFiles(state.value)
+                    .any((file) => identical(file, value)),
+          );
+        }
         final limit = field.maxFiles;
         final canPick =
             state.enabled && (limit == null || files.length < limit);
@@ -307,29 +297,27 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
   }
 }
 
-final _fileLengths = Expando<_FileLength>();
+/// Refreshes a displayed validation result after its file size becomes known.
+class _FileLengthWatcher {
+  final _pending = <FileByteLength>{};
 
-_FileLength _lengthFor(PlatformFile file) =>
-    _fileLengths[file] ??= _FileLength(file);
-
-class _FileLength {
-  _FileLength(PlatformFile file) {
-    bytes = file.lengthSync();
-    complete = bytes != null;
-    pending = complete ? Future<void>.value() : _resolve(file);
-  }
-
-  int? bytes;
-  late bool complete;
-  late final Future<void> pending;
-
-  Future<void> _resolve(PlatformFile file) async {
-    try {
-      bytes = await file.length();
-    } catch (_) {
-      bytes = null;
-    } finally {
-      complete = true;
+  void watch<T>(
+    FormBuilderFieldState<FormBuilderField<T>, T> state,
+    Iterable<Object> files, {
+    required bool resolve,
+    required bool Function(Object file) isCurrent,
+  }) {
+    for (final file in files) {
+      final length = resolve
+          ? fileByteLength(file)
+          : cachedFileByteLength(file);
+      if (length == null || length.complete || !_pending.add(length)) continue;
+      length.pending.then((_) {
+        _pending.remove(length);
+        if (state.mounted && state.hasError && isCurrent(file)) {
+          state.validate(focusOnInvalid: false);
+        }
+      });
     }
   }
 }

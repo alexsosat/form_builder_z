@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:intl/intl.dart';
 
@@ -17,7 +18,7 @@ import '../../form_builder_z_validators.dart';
 /// - [checkNullOrEmpty] Whether to check if the value is null or empty.
 ///
 /// {@endtemplate}
-class FileSizeValidator extends TranslatedValidator<String> {
+class FileSizeValidator extends TranslatedValidator<Uint8List?> {
   /// Constructor for the file size validator.
   const FileSizeValidator(
     this.maxSize, {
@@ -41,11 +42,17 @@ class FileSizeValidator extends TranslatedValidator<String> {
       .fileSizeErrorText(formatBytes(0), formatBytes(maxSize));
 
   @override
-  String? validateValue(String valueCandidate) {
-    final int? size = int.tryParse(valueCandidate);
-    if (size == null || size > maxSize) {
+  String? validateValue(Uint8List? valueCandidate) {
+    if (valueCandidate == null) {
+      return null;
+    }
+
+    final int size = valueCandidate.lengthInBytes;
+
+    if (size > maxSize) {
       return errorText;
     }
+
     return null;
   }
 

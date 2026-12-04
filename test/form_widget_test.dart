@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:form_builder_z/example/example_form.dart';
 import 'package:form_builder_z/example/example_form_widget.dart';
 import 'package:form_builder_z/form_builder_z.dart';
@@ -203,9 +202,7 @@ void main() {
     expect(Field.widget(child: const SizedBox()).entity, isNull);
     expect(Field.widget(child: const SizedBox()).name, isEmpty);
     await tester.pumpWidget(
-      host(
-        TestFormWidget(key: key, form: form, declarations: declaredFields),
-      ),
+      host(TestFormWidget(key: key, form: form, declarations: declaredFields)),
     );
     expect(find.byType(FormBuilder), findsOneWidget);
     expect(find.byType(FormBuilderTextField), findsNWidgets(2));
@@ -217,10 +214,7 @@ void main() {
     for (final input in form.inputs) {
       final control = find.byKey(ValueKey(input.field));
       expect(control, findsOneWidget);
-      expect(
-        tester.widget<FormBuilderField>(control).name,
-        input.field,
-      );
+      expect(tester.widget<FormBuilderField>(control).name, input.field);
     }
     expect(form.isPure, isTrue);
     expect(form.saves, 0);

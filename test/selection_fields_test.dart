@@ -1,6 +1,5 @@
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,20 +20,19 @@ const _choiceInput = InputEntity<int>.pure(
   validators: [RequiredValidator(errorText: 'Choose an option')],
 );
 
-FormattedForm selectionForm({List<int>? checked, int? choice}) => FormattedForm(
-  [
-    InputEntity<List<int>>.pure(
-      field: 'checked',
-      value: checked,
-      validators: const [RequiredValidator(errorText: 'Check an option')],
-    ),
-    InputEntity<int>.pure(
-      field: 'choice',
-      value: choice,
-      validators: const [RequiredValidator(errorText: 'Choose an option')],
-    ),
-  ],
-);
+FormattedForm selectionForm({List<int>? checked, int? choice}) =>
+    FormattedForm([
+      InputEntity<List<int>>.pure(
+        field: 'checked',
+        value: checked,
+        validators: const [RequiredValidator(errorText: 'Check an option')],
+      ),
+      InputEntity<int>.pure(
+        field: 'choice',
+        value: choice,
+        validators: const [RequiredValidator(errorText: 'Choose an option')],
+      ),
+    ]);
 
 List<Object> fields({
   bool hidden = false,

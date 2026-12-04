@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 
 import '../fields/field.dart';
 import '../inputs/bool_input.dart';
 import '../inputs/double_input.dart';
 import '../models/form_entity.dart';
 import '../models/input_entity.dart';
+import '../validators/src/core/required_validator.dart';
 import '../widgets/form_widget.dart';
 
 /// The original model contract remains unchanged: inputs and a saving override.

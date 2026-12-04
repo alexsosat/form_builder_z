@@ -1,4 +1,4 @@
-import "package:form_builder_validators/form_builder_validators.dart";
+import "package:form_builder_z/validators/src/base_validator.dart";
 import "package:formz/formz.dart";
 
 /// Base class for all form inputs
@@ -28,12 +28,11 @@ class InputEntity<T> extends FormzInput<T?, String> {
   InputEntity<T> dirty({
     required T? value,
     List<BaseValidator<T?>>? validators,
-  }) =>
-      InputEntity<T>.dirty(
-        field: field,
-        value: value,
-        validators: validators ?? this.validators,
-      );
+  }) => InputEntity<T>.dirty(
+    field: field,
+    value: value,
+    validators: validators ?? this.validators,
+  );
 
   @override
   String? validator(T? value) {

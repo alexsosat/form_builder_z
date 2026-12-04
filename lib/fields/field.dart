@@ -1,12 +1,9 @@
-import 'dart:math';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_simple_calculator/flutter_simple_calculator.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
@@ -15,6 +12,8 @@ import 'package:selector_plus/selector_plus.dart' as selector_plus;
 import '../formatters/form_input_formatters.dart';
 import '../models/form_entity.dart';
 import '../models/input_entity.dart';
+import '../src/file_byte_length.dart';
+import '../validators/src/file/picked_file_size_validators.dart';
 import 'label_props.dart';
 
 export 'label_props.dart';
@@ -1654,25 +1653,4 @@ InputDecoration _withoutDecorationLabel(InputDecoration decoration) {
     visualDensity: decoration.visualDensity,
     supportingTextPadding: decoration.supportingTextPadding,
   );
-}
-
-String _formatFileSizeError(
-  int actualBytes,
-  int maxSize,
-  String? customErrorText,
-) =>
-    customErrorText ??
-    FormBuilderLocalizations.current.fileSizeErrorText(
-      _formatBytes(maxSize),
-      _formatBytes(actualBytes),
-    );
-
-String _formatBytes(int bytes) {
-  if (bytes <= 0) return '0 B';
-  const base = 1024;
-  const units = <String>['B', 'KiB', 'MiB', 'GiB', 'TiB'];
-  final digitGroups = ((log(bytes) / ln10) / (log(base) / ln10)).floor();
-  final index = digitGroups.clamp(0, units.length - 1);
-  final size = bytes / pow(base, index);
-  return '${NumberFormat('#,##0.#').format(size)} ${units[index]}';
 }

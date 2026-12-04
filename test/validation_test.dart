@@ -1,15 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:form_builder_z/example/example_form.dart';
-import 'package:form_builder_z/inputs/bool_input.dart';
-import 'package:form_builder_z/inputs/date_time_input.dart';
-import 'package:form_builder_z/inputs/date_time_range_input.dart';
-import 'package:form_builder_z/inputs/double_input.dart';
-import 'package:form_builder_z/inputs/uint8_list_input.dart';
-import 'package:form_builder_z/models/input_entity.dart';
 
 void main() {
   test('required fields are invalid before saving while still pure', () {
@@ -39,52 +33,54 @@ void main() {
     expect(form.saveAndValidate({'custom': 'longer than eight'}), isTrue);
   });
 
-  test('all input types preserve validators and allow explicit replacement',
-      () {
-    final inputs = <InputEntity>[
-      const InputEntity<String>.pure(
-        field: 'text',
-        validators: [RequiredValidator(errorText: 'required')],
-      ),
-      const BoolInput.pure(
-        field: 'bool',
-        validators: [RequiredValidator(errorText: 'required')],
-      ),
-      const DateTimeInput.pure(
-        field: 'date',
-        validators: [RequiredValidator(errorText: 'required')],
-      ),
-      const DateTimeRangeInput.pure(
-        field: 'range',
-        validators: [RequiredValidator(errorText: 'required')],
-      ),
-      const DoubleInput.pure(
-        field: 'number',
-        validators: [RequiredValidator(errorText: 'required')],
-      ),
-      const Uint8ListInput.pure(
-        field: 'file',
-        validators: [RequiredValidator(errorText: 'required')],
-      ),
-    ];
-    final values = <Object>[
-      'hello',
-      true,
-      DateTime(2026),
-      DateTimeRange(start: DateTime(2026), end: DateTime(2026, 2)),
-      2.0,
-      Uint8List.fromList([1]),
-    ];
-    for (var i = 0; i < inputs.length; i++) {
-      final input = inputs[i];
-      expect(input.isValid, input is BoolInput, reason: input.field);
-      final dirty = input.dirty(value: values[i]);
-      expect(dirty.runtimeType, input.runtimeType);
-      expect(dirty.validators, same(input.validators));
-      expect(dirty.isValid, isTrue);
-      expect(dirty.dirty(value: null).isValid, input is BoolInput);
-    }
-  });
+  test(
+    'all input types preserve validators and allow explicit replacement',
+    () {
+      final inputs = <InputEntity>[
+        const InputEntity<String>.pure(
+          field: 'text',
+          validators: [RequiredValidator(errorText: 'required')],
+        ),
+        const BoolInput.pure(
+          field: 'bool',
+          validators: [RequiredValidator(errorText: 'required')],
+        ),
+        const DateTimeInput.pure(
+          field: 'date',
+          validators: [RequiredValidator(errorText: 'required')],
+        ),
+        const DateTimeRangeInput.pure(
+          field: 'range',
+          validators: [RequiredValidator(errorText: 'required')],
+        ),
+        const DoubleInput.pure(
+          field: 'number',
+          validators: [RequiredValidator(errorText: 'required')],
+        ),
+        const Uint8ListInput.pure(
+          field: 'file',
+          validators: [RequiredValidator(errorText: 'required')],
+        ),
+      ];
+      final values = <Object>[
+        'hello',
+        true,
+        DateTime(2026),
+        DateTimeRange(start: DateTime(2026), end: DateTime(2026, 2)),
+        2.0,
+        Uint8List.fromList([1]),
+      ];
+      for (var i = 0; i < inputs.length; i++) {
+        final input = inputs[i];
+        expect(input.isValid, input is BoolInput, reason: input.field);
+        final dirty = input.dirty(value: values[i]);
+        expect(dirty.runtimeType, input.runtimeType);
+        expect(dirty.validators, same(input.validators));
+        expect(dirty.isValid, isTrue);
+        expect(dirty.dirty(value: null).isValid, input is BoolInput);
+      }
+    },
+  );
 
   test('explicit validator replacement works for every input type', () {
     checkReplacement<String>(const InputEntity<String>.pure(field: 'text'));

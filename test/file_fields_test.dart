@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,6 +101,61 @@ void main() {
     FilePickerPlatform.instance = picker;
     addTearDown(() => FilePickerPlatform.instance = original);
   });
+
+  test(
+    'PlatformFile size validators use metadata or await a single size lookup',
+    () async {
+      const single = PlatformFileSizeValidator(10, errorText: 'Too large');
+      const multiple = PlatformFileListSizeValidator(
+        10,
+        errorText: 'Too large',
+      );
+      final boundary = _File('boundary.txt', size: 10);
+      final oversized = _File('oversized.txt', readLength: Future.value(11));
+      final unknown = _File('unknown.txt');
+      expect(single.validate(boundary), isNull);
+      expect(boundary.lengthCalls, 0);
+      expect(await multiple.validateAsync([boundary, oversized]), 'Too large');
+      expect(single.validate(oversized), 'Too large');
+      expect(oversized.lengthCalls, 1);
+      expect(
+        await single.validateAsync(unknown),
+        'Unable to determine file size',
+      );
+    },
+  );
+
+  testWidgets(
+    'model PlatformFile validator refreshes after a pending size lookup',
+    (tester) async {
+      final length = Completer<int?>();
+      final file = _File('attachment.txt', readLength: length.future);
+      final input = PlatformFileListInput.pure(
+        field: 'attachments',
+        value: [file],
+        validators: const [PlatformFileListSizeValidator(10)],
+      );
+      final form = FormattedForm([input]);
+      final key = GlobalKey<FormWidgetState>();
+      await tester.pumpWidget(
+        host(
+          TestFormWidget(
+            key: key,
+            form: form,
+            declarations: [Field.files(input)],
+          ),
+        ),
+      );
+      expect(key.currentState!.saveAndValidate(), isFalse);
+      expect(key.currentState!.errors, {'attachments': 'Checking file size…'});
+      await tester.pumpAndSettle();
+      length.complete(10);
+      await tester.pumpAndSettle();
+      expect(key.currentState!.errors, isEmpty);
+      expect(key.currentState!.saveAndValidate(), isTrue);
+      await tester.pumpAndSettle();
+    },
+  );
 
   test(
     'inputs preserve validators and options are validated at declaration',
@@ -247,9 +301,9 @@ void main() {
       await _tap(tester, 'document_pick');
       expect(form.values['document'], same(initial));
       expect(form.saves, 0);
-      final expected = FormBuilderLocalizations.current.fileSizeErrorText(
-        '1 KiB',
+      final expected = FormBuilderZLocalizations().fileSizeErrorText(
         '2 KiB',
+        '1 KiB',
       );
       expect(key.currentState!.errors, {'document': expected});
       await tester.tap(find.text('Submit'));

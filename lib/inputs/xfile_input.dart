@@ -1,4 +1,4 @@
-import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:form_builder_z/validators/src/base_validator.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/input_entity.dart';
@@ -20,14 +20,12 @@ class XFileInput extends InputEntity<XFile?> {
   }) : super.dirty();
 
   @override
-  XFileInput dirty({
-    XFile? value,
-    List<BaseValidator<XFile?>>? validators,
-  }) => XFileInput.dirty(
-    field: field,
-    value: value,
-    validators: validators ?? this.validators,
-  );
+  XFileInput dirty({XFile? value, List<BaseValidator<XFile?>>? validators}) =>
+      XFileInput.dirty(
+        field: field,
+        value: value,
+        validators: validators ?? this.validators,
+      );
 }
 
 /// Input for providing multiple images as a `List<XFile>`.

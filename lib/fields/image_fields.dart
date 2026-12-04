@@ -1,7 +1,5 @@
 part of 'field.dart';
 
-final Expando<int> _resolvedFileSizes = Expando<int>();
-
 class _ImageField extends _InputField<XFile> {
   _ImageField({
     required super.entity,
@@ -53,16 +51,13 @@ class _ImageField extends _InputField<XFile> {
   String? validateValue(FormEntity form, Object? value) {
     if (hidden) return null;
     final error = super.validateValue(form, value);
-    if (error != null) return error;
-    final maxBytes = maxSize;
-    final file = decode(value);
-    if (maxBytes != null && file != null) {
-      final resolved = _resolvedFileSizes[file];
-      if (resolved != null && resolved > maxBytes) {
-        return _formatFileSizeError(resolved, maxBytes, maxSizeErrorText);
-      }
-    }
-    return null;
+    final limit = maxSize;
+    if (error != null || limit == null) return error;
+    return fileByteSizeError(
+      [if (decode(value) case final XFile file) file],
+      limit,
+      maxSizeErrorText,
+    );
   }
 
   @override
@@ -137,18 +132,13 @@ class _ImagesField extends _InputField<List<XFile>> {
   String? validateValue(FormEntity form, Object? value) {
     if (hidden) return null;
     final error = super.validateValue(form, value);
-    if (error != null) return error;
-    final maxBytes = maxSize;
-    final files = decode(value);
-    if (maxBytes != null && files != null) {
-      for (final file in files) {
-        final resolved = _resolvedFileSizes[file];
-        if (resolved != null && resolved > maxBytes) {
-          return _formatFileSizeError(resolved, maxBytes, maxSizeErrorText);
-        }
-      }
-    }
-    return null;
+    final limit = maxSize;
+    if (error != null || limit == null) return error;
+    return fileByteSizeError(
+      decode(value) ?? const <XFile>[],
+      limit,
+      maxSizeErrorText,
+    );
   }
 
   @override
@@ -194,19 +184,10 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
   _ImageSourceSession? _session;
   bool _picking = false;
   int _pickRevision = 0;
-
-  FormBuilderFieldState<FormBuilderField<XFile>, XFile>? get _fieldState =>
-      FormBuilder.of(context)?.fields[widget.field.name]
-          as FormBuilderFieldState<FormBuilderField<XFile>, XFile>?;
+  final _lengthWatcher = _FileLengthWatcher();
 
   bool get _editable =>
       widget.enabled && !widget.field.hidden && !widget.field.readOnly;
-
-  @override
-  void initState() {
-    super.initState();
-    _primeCurrentFileSize();
-  }
 
   @override
   void didUpdateWidget(covariant _ImageFieldControl oldWidget) {
@@ -218,29 +199,6 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
         oldWidget.field.maxSize != widget.field.maxSize) {
       _pickRevision++;
       _cancelSession();
-    }
-    _primeCurrentFileSize();
-  }
-
-  void _primeCurrentFileSize() {
-    if (widget.field.maxSize == null) return;
-    final file = widget.field.inputFor(widget.form).value;
-    if (file == null || _resolvedFileSizes[file] != null) return;
-    _resolveAndRevalidate(file);
-  }
-
-  Future<void> _resolveAndRevalidate(XFile file) async {
-    final length = await _tryReadFileSize(file);
-    if (length == null || !mounted) return;
-    final maxBytes = widget.field.maxSize;
-    if (maxBytes != null && length > maxBytes) {
-      final state = _fieldState;
-      if (state != null &&
-          state.mounted &&
-          (widget.autovalidateMode == AutovalidateMode.always ||
-              state.hasError)) {
-        state.validate(focusOnInvalid: false);
-      }
     }
   }
 
@@ -307,7 +265,7 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
         }
         if (length > maxBytes) {
           state.invalidate(
-            _formatFileSizeError(
+            formatFileSizeError(
               length,
               maxBytes,
               widget.field.maxSizeErrorText,
@@ -356,6 +314,20 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
         final state =
             fieldState as FormBuilderFieldState<FormBuilderField<XFile>, XFile>;
         final current = state.value;
+        if (!field.hidden && current != null) {
+          _lengthWatcher.watch(
+            state,
+            [current],
+            resolve:
+                field.maxSize != null ||
+                field
+                    .inputFor(widget.form)
+                    .validators
+                    .any((validator) => validator is PickedFileSizeValidator),
+            isCurrent: (file) =>
+                mounted && !widget.field.hidden && identical(file, state.value),
+          );
+        }
         final canClear =
             field.clearable &&
             state.enabled &&
@@ -435,20 +407,10 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
   _ImageSourceSession? _session;
   bool _picking = false;
   int _pickRevision = 0;
-
-  FormBuilderFieldState<FormBuilderField<List<XFile>>, List<XFile>>?
-  get _fieldState =>
-      FormBuilder.of(context)?.fields[widget.field.name]
-          as FormBuilderFieldState<FormBuilderField<List<XFile>>, List<XFile>>?;
+  final _lengthWatcher = _FileLengthWatcher();
 
   bool get _editable =>
       widget.enabled && !widget.field.hidden && !widget.field.readOnly;
-
-  @override
-  void initState() {
-    super.initState();
-    _primeCurrentFileSizes();
-  }
 
   @override
   void didUpdateWidget(covariant _ImagesFieldControl oldWidget) {
@@ -461,37 +423,6 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
         oldWidget.field.maxImages != widget.field.maxImages) {
       _pickRevision++;
       _cancelSession();
-    }
-    _primeCurrentFileSizes();
-  }
-
-  void _primeCurrentFileSizes() {
-    if (widget.field.maxSize == null) return;
-    final files = widget.field.inputFor(widget.form).value;
-    if (files == null || files.isEmpty) return;
-    final unresolved = files
-        .where((file) => _resolvedFileSizes[file] == null)
-        .toList();
-    if (unresolved.isEmpty) return;
-    _resolveAndRevalidate(unresolved);
-  }
-
-  Future<void> _resolveAndRevalidate(List<XFile> files) async {
-    var exceeded = false;
-    final maxBytes = widget.field.maxSize;
-    for (final file in files) {
-      final length = await _tryReadFileSize(file);
-      if (maxBytes != null && length != null && length > maxBytes) {
-        exceeded = true;
-      }
-    }
-    if (!exceeded || !mounted) return;
-    final state = _fieldState;
-    if (state != null &&
-        state.mounted &&
-        (widget.autovalidateMode != AutovalidateMode.disabled ||
-            state.hasError)) {
-      state.validate(focusOnInvalid: false);
     }
   }
 
@@ -582,7 +513,7 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
           }
           if (length > maxBytes) {
             state.invalidate(
-              _formatFileSizeError(
+              formatFileSizeError(
                 length,
                 maxBytes,
                 widget.field.maxSizeErrorText,
@@ -644,6 +575,22 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
                   List<XFile>
                 >;
         final items = state.value ?? const <XFile>[];
+        if (!field.hidden) {
+          _lengthWatcher.watch(
+            state,
+            items,
+            resolve:
+                field.maxSize != null ||
+                field
+                    .inputFor(widget.form)
+                    .validators
+                    .any((validator) => validator is PickedFileSizeValidator),
+            isCurrent: (file) =>
+                mounted &&
+                !widget.field.hidden &&
+                (state.value?.any((item) => identical(file, item)) ?? false),
+          );
+        }
         final maxImages = field.maxImages;
         final canAdd =
             state.enabled && (maxImages == null || items.length < maxImages);
@@ -975,15 +922,9 @@ String _displayFileName(XFile file) {
 }
 
 Future<int?> _tryReadFileSize(XFile file) async {
-  final cached = _resolvedFileSizes[file];
-  if (cached != null) return cached;
-  try {
-    final size = await file.length();
-    _resolvedFileSizes[file] = size;
-    return size;
-  } catch (_) {
-    return null;
-  }
+  final size = fileByteLength(file);
+  await size.pending;
+  return size.bytes;
 }
 
 void _checkImageOptions({

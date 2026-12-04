@@ -34,5 +34,6 @@ export 'inputs/uint8_list_input.dart';
 export 'inputs/xfile_input.dart';
 export 'models/form_entity.dart';
 export 'models/input_entity.dart';
-export 'validators/file_length_validator.dart';
+export 'validators/src/file/file_size_validator.dart';
 export 'widgets/form_widget.dart';
+export 'validators/form_builder_z_validators.dart';

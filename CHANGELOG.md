@@ -7,6 +7,17 @@
   dropdown items, date ranges, and slider ranges.
 * Add `Field.checkboxGroup<T>()` and `Field.choiceChips<T>()` with typed values,
   model validation, conditional flags, and debug dummy values.
+* **Breaking:** Pass the model's `InputEntity` to input field factories in place
+  of a field name. Use `LabelProps` for labels, with optional placement, styling,
+  and spacing. Field factories also support typed `onChanged` callbacks.
+* Add `Field.file()`, `Field.files()`, `Field.image()`, and `Field.images()`
+  for single and multiple attachments, with removal and configurable limits.
+* Add `Field.selector<T>()` and `Field.selectorMulti<T>()` for searchable single
+  and multiple selection with SelectorPlus and synchronous or async item sources.
+* Add `SelectorFieldController` to open or close a popup, open only when the
+  field value is null, pin or unpin items while the popup is open, update the
+  form value, and retrieve items. Retrieval can exclude disabled items and
+  automatically select a sole result.
 * Retain errors supplied with `invalidate()` until editing or resetting the
   field. Report registered-field errors through form errors and failure
   callbacks; hidden fields retain errors without blocking submission.

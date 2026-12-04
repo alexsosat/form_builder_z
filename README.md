@@ -650,6 +650,30 @@ For a sandboxed macOS host, add the
 [file_picker setup documentation](https://pub.dev/packages/file_picker) for
 other platform requirements.
 
+#### File size validators
+
+Use `XFileSizeValidator` and `PlatformFileSizeValidator` in the input model's
+`validators` list. For collections, use `XFileListSizeValidator` or
+`PlatformFileListSizeValidator` to apply the limit to each file.
+
+```dart
+final avatar = XFileInput.pure(
+  field: 'avatar',
+  validators: const [XFileSizeValidator(5 * 1024 * 1024)],
+);
+final attachments = PlatformFileListInput.pure(
+  field: 'attachments',
+  validators: const [PlatformFileListSizeValidator(10 * 1024 * 1024)],
+);
+```
+
+Limits are inclusive and measured in bytes. Empty inputs pass by default. Add
+`RequiredValidator` when selection is mandatory. Generated fields resolve file
+sizes and block submission while a size check is pending. Use
+`await validator.validateAsync(value)` for standalone asynchronous checks.
+Use the field's `maxSize` option when an oversized selection should be rejected
+before it changes the model.
+
 #### Custom controls and files
 
 Use the registered field state's `didChange()` and respect `state.enabled`.

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,6 +57,62 @@ Future<void> _tap(WidgetTester tester, String target) async {
 }
 
 void main() {
+  test(
+    'XFile size validators await byte counts and enforce per-image limits',
+    () async {
+      final boundary = _photo('boundary.png', length: 100);
+      final oversized = _photo('oversized.png', length: 101);
+      const single = XFileSizeValidator(100, errorText: 'Image too large');
+      const multiple = XFileListSizeValidator(
+        100,
+        errorText: 'Image too large',
+      );
+      expect(single.validate(null), isNull);
+      expect(multiple.validate([]), isNull);
+      expect(await single.validateAsync(boundary), isNull);
+      expect(await multiple.validateAsync([boundary, boundary]), isNull);
+      expect(
+        await multiple.validateAsync([boundary, oversized]),
+        'Image too large',
+      );
+      expect(single.validate(oversized), 'Image too large');
+    },
+  );
+
+  testWidgets(
+    'model XFile validator blocks submission without a picker limit',
+    (tester) async {
+      const input = XFileInput.pure(
+        field: 'avatar',
+        validators: [XFileSizeValidator(100, errorText: 'Image too large')],
+      );
+      final form = FormattedForm([input]);
+      final picker = _Picker()
+        ..single = Future.value(_photo('large.png', length: 101));
+      final key = GlobalKey<FormWidgetState>();
+      await tester.pumpWidget(
+        host(
+          TestFormWidget(
+            key: key,
+            form: form,
+            declarations: [
+              Field.image(input, source: ImageSource.gallery, picker: picker),
+            ],
+          ),
+        ),
+      );
+      await _tap(tester, 'avatar_pick');
+      expect(key.currentState!.saveAndValidate(), isFalse);
+      expect(key.currentState!.errors, {'avatar': 'Image too large'});
+      await tester.pumpAndSettle();
+
+      picker.single = Future.value(_photo('valid.png', length: 100));
+      await _tap(tester, 'avatar_pick');
+      expect(key.currentState!.saveAndValidate(), isTrue);
+      await tester.pumpAndSettle();
+    },
+  );
+
   test('image inputs preserve validators and reject invalid size limits', () {
     const avatar = XFileInput.pure(
       field: 'avatar',
@@ -112,9 +167,9 @@ void main() {
       await _tap(tester, 'avatar_pick');
       expect(form.saves, 0);
       expect(form.values['avatar'], same(original));
-      final message = FormBuilderLocalizations.current.fileSizeErrorText(
-        '1 KiB',
+      final message = FormBuilderZLocalizations().fileSizeErrorText(
         '2 KiB',
+        '1 KiB',
       );
       expect(find.text(message), findsOneWidget);
       expect(key.currentState!.errors, {'avatar': message});
