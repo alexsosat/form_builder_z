@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -7,6 +9,7 @@ import 'package:flutter_simple_calculator/flutter_simple_calculator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
+import 'package:multiple_result/multiple_result.dart';
 import 'package:selector_plus/selector_plus.dart' as selector_plus;
 
 import '../formatters/form_input_formatters.dart';
@@ -625,6 +628,116 @@ sealed class Field<T> {
           selectedItems: value ?? <V>[],
           enabled: enabled,
           items: items,
+          popupProps: popupProps,
+          itemAsString: itemAsString,
+          compareFn: compareFn ?? (first, second) => first == second,
+          filterFn: filterFn,
+          itemsLoadMode: itemsLoadMode,
+          suffixProps: suffixProps,
+          decoratorProps: selector_plus.DropDownDecoratorProps(
+            decoration: decoration,
+          ),
+          onChanged: onChanged,
+        ),
+  );
+
+  /// Single selection using a searchable SelectorPlus popup.
+  static Field<V> cleanSelector<V, T extends Object>(
+    InputEntity<V?> entity, {
+    required FutureOr<Result<List<V>, T>> useCase,
+    SelectorFieldController<V, V>? controller,
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    V? dummyValue,
+    ValueChanged<V?>? onChanged,
+    selector_plus.PopupProps<V> popupProps =
+        const selector_plus.PopupProps.modalBottomSheet(),
+    selector_plus.SelectorPlusItemAsString<V>? itemAsString,
+    selector_plus.SelectorPlusCompareFn<V>? compareFn,
+    selector_plus.SelectorPlusFilterFn<V>? filterFn,
+    selector_plus.ItemsLoadMode itemsLoadMode =
+        selector_plus.ItemsLoadMode.onOpen,
+    selector_plus.DropdownSuffixProps suffixProps =
+        const selector_plus.DropdownSuffixProps(),
+  }) => _SelectorField<V, V>(
+    entity: entity,
+    controller: controller,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    selectedItems: (value) => [if (value != null) value],
+    selectorBuilder: (key, value, enabled, decoration, onChanged) =>
+        selector_plus.SelectorPlus<V>(
+          key: key,
+          selectedItem: value,
+          enabled: enabled,
+          items: (filter, loadProps) async {
+            final response = await useCase;
+
+            return response.when((data) => data, (error) => throw error);
+          },
+          popupProps: popupProps,
+          itemAsString: itemAsString,
+          compareFn: compareFn ?? (first, second) => first == second,
+          filterFn: filterFn,
+          itemsLoadMode: itemsLoadMode,
+          suffixProps: suffixProps,
+          decoratorProps: selector_plus.DropDownDecoratorProps(
+            decoration: decoration,
+          ),
+          onChanged: onChanged,
+        ),
+  );
+
+  /// Multiple selection using a searchable SelectorPlus popup.
+  static Field<List<V>> cleanSelectorMulti<V, T extends Object>(
+    InputEntity<List<V>?> entity, {
+    required FutureOr<Result<List<V>, T>> useCase,
+    SelectorFieldController<V, List<V>>? controller,
+    LabelProps? label,
+    InputDecoration decoration = const InputDecoration(),
+    bool enabled = true,
+    bool hidden = false,
+    bool readOnly = false,
+    List<V>? dummyValue,
+    ValueChanged<List<V>?>? onChanged,
+    selector_plus.PopupPropsMultiSelection<V> popupProps =
+        const selector_plus.PopupPropsMultiSelection.modalBottomSheet(),
+    selector_plus.SelectorPlusItemAsString<V>? itemAsString,
+    selector_plus.SelectorPlusCompareFn<V>? compareFn,
+    selector_plus.SelectorPlusFilterFn<V>? filterFn,
+    selector_plus.ItemsLoadMode itemsLoadMode =
+        selector_plus.ItemsLoadMode.onOpen,
+    selector_plus.DropdownSuffixProps suffixProps =
+        const selector_plus.DropdownSuffixProps(),
+  }) => _SelectorField<List<V>, V>(
+    entity: entity,
+    controller: controller,
+    label: label,
+    decoration: decoration,
+    enabled: enabled,
+    hidden: hidden,
+    readOnly: readOnly,
+    dummyValue: dummyValue,
+    onChanged: onChanged,
+    selectedItems: (value) => value ?? <V>[],
+    selectorBuilder: (key, value, enabled, decoration, onChanged) =>
+        selector_plus.SelectorPlus<V>.multiSelection(
+          key: key,
+          selectedItems: value ?? <V>[],
+          enabled: enabled,
+          items: (filter, loadProps) async {
+            final response = await useCase;
+
+            return response.when((data) => data, (error) => throw error);
+          },
           popupProps: popupProps,
           itemAsString: itemAsString,
           compareFn: compareFn ?? (first, second) => first == second,
