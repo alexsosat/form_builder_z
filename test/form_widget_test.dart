@@ -174,6 +174,7 @@ class _DependentCallbackFormWidget extends FormWidget<LegacyForm> {
 }
 
 Widget host(Widget child) => MaterialApp(
+  localizationsDelegates: const [FormBuilderZLocalizations.delegate],
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );
 

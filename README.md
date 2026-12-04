@@ -5,7 +5,7 @@ A powerful Flutter package that provides a type-safe, declarative approach to fo
 ## Features
 
 - 🎯 **Type-safe form inputs** - Strongly typed input entities for different data types
-- ✅ **Built-in validation** - Seamless integration with `form_builder_validators`
+- ✅ **Built-in validation** - Typed validators and localized validation messages
 - 🔄 **Pure/Dirty state management** - Track form field modifications using the Formz pattern
 - 📝 **Multiple input types** - Support for booleans, dates, numbers, files, and more
 - 🎨 **Flutter Form Builder integration** - Works seamlessly with `flutter_form_builder` widgets
@@ -20,10 +20,9 @@ Add `form_builder_z` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  form_builder_z: ^0.2.0
+  form_builder_z: ^0.2.1
   flutter_form_builder: ^11.0.0
   material_ui: ^1.5.0
-  form_builder_validators: ^11.2.0
 ```
 
 Then run:
@@ -32,11 +31,31 @@ Then run:
 flutter pub get
 ```
 
+Register the package's localization delegate on your `MaterialApp` before using
+validators with default error messages.
+
+```dart
+localizationsDelegates: const [FormBuilderZLocalizations.delegate],
+```
+
+For apps that support multiple locales, include the delegate alongside your
+app's existing delegates and configure `supportedLocales`.
+
+### Migrating to 0.2.1
+
+Pass the model's input to each field factory, for example
+`Field.text(form.name, label: const LabelProps(name: 'Name'))`. Pass a
+`LabelProps` object wherever you previously supplied a string label.
+
+Import validators from `package:form_builder_z/form_builder_z.dart` or
+`package:form_builder_z/validators/form_builder_z_validators.dart`. Use
+`FileSizeValidator` to validate byte arrays.
+
 ### Migrating to 0.2.0
 
 Version 0.2.0 requires Flutter 3.47.0 and Dart 3.13.0 or later, and uses Flutter
 Form Builder 11. Update your SDK before resolving dependencies. This repository
-uses Flutter 3.47.6 through FVM.
+uses Flutter 3.50.1 through FVM.
 
 Import `package:material_ui/material_ui.dart` for Material widgets and for field
 arguments such as `InputDecoration`, `DropdownMenuItem`, `DateTimeRange`, and
@@ -65,7 +84,6 @@ Bind the widget to your existing `FormEntity`: inputs, values, validators, and
 
 ```dart
 import 'package:material_ui/material_ui.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:form_builder_z/form_builder_z.dart';
 
 class ContactForm extends FormEntity {
@@ -729,7 +747,7 @@ Here's a simple example of creating a form with validation:
 ```dart
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:form_builder_z/validators/form_builder_z_validators.dart';
 import 'package:form_builder_z/models/form_entity.dart';
 import 'package:form_builder_z/models/input_entity.dart';
 import 'package:form_builder_z/inputs/bool_input.dart';
@@ -1012,6 +1030,5 @@ replaced by the command; edit the ARB sources instead.
 This package is built on top of:
 - [formz](https://pub.dev/packages/formz) - Form state management
 - [flutter_form_builder](https://pub.dev/packages/flutter_form_builder) - Form widgets
-- [form_builder_validators](https://pub.dev/packages/form_builder_validators) - Form validation
 
-For more examples, check the `/example` folder in the package repository.
+For more examples, check the `lib/example` folder in the package repository.

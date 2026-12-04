@@ -1,7 +1,9 @@
 name: form_builder_z
-description: "Typed form models and declarative FormBuilder widget generation."
+description: "Build Flutter forms with typed models, declarative fields, localized validation, and file, image, and searchable selection inputs."
 version: 0.2.1
-homepage: null
+homepage: https://github.com/alexsosat
+repository: https://github.com/alexsosat/form_builder_z
+issue_tracker: https://github.com/alexsosat/form_builder_z/issues
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -20,7 +22,7 @@ dependencies:
   mask_text_input_formatter: ^2.9.0
   selector_plus: ^1.0.1
   formz: ^0.8.0
-  intl: any
+  intl: ^0.20.3
 
 dev_dependencies:
   shared_preferences_platform_interface: ^2.4.1

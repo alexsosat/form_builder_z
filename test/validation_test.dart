@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:form_builder_z/example/example_form.dart';
 
 void main() {
+  setUpAll(() => FormBuilderZLocalizations.load(const Locale('en')));
+
   test('required fields are invalid before saving while still pure', () {
     final form = ExampleForm();
     expect(form.stringInput.isPure, isTrue);

@@ -13,7 +13,7 @@ class NyloFieldsForm extends FormEntity {
   InputEntity<String> description = const InputEntity<String>.pure(
     field: 'description',
   );
-  InputEntity<String> website = InputEntity<String>.pure(
+  InputEntity<String> website = const InputEntity<String>.pure(
     field: 'website',
     validators: [UrlValidator()],
   );
