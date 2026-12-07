@@ -59,7 +59,7 @@ Future<void> _tap(WidgetTester tester, String target) async {
 void main() {
   for (final multiple in [false, true]) {
     testWidgets(
-      'submitting opens the ${multiple ? 'gallery' : 'image'} picker once',
+      'final ${multiple ? 'gallery' : 'image'} submits only accepted images',
       (tester) async {
         const first = InputEntity<String>.pure(field: 'first');
         const avatar = XFileInput.pure(field: 'avatar');
@@ -70,11 +70,13 @@ void main() {
             ? Field.images(gallery, source: ImageSource.gallery, picker: picker)
             : Field.image(avatar, source: ImageSource.gallery, picker: picker);
         final form = FormattedForm([first, input]);
+        final submissions = <Map<String, dynamic>>[];
         await tester.pumpWidget(
           host(
             TestFormWidget(
               form: form,
               declarations: [Field.text(first), field],
+              onSubmit: submissions.add,
             ),
           ),
         );
@@ -85,6 +87,16 @@ void main() {
         expect(picker.sources, multiple ? isEmpty : [ImageSource.gallery]);
         expect(picker.limits, multiple ? [null] : isEmpty);
         expect(form.values[input.field], isNull);
+        expect(submissions, isEmpty);
+
+        final accepted = _photo('image.png');
+        picker.single = Future.value(accepted);
+        picker.batch = [accepted];
+        await _tap(tester, '${input.field}_pick');
+        expect(
+          submissions.single[input.field],
+          multiple ? [accepted] : accepted,
+        );
       },
     );
   }
@@ -216,11 +228,10 @@ void main() {
       await _tap(tester, 'avatar_pick');
       expect(form.values['avatar'], same(replacement));
       expect(key.currentState!.errors, isEmpty);
-      await tester.tap(find.text('Submit'));
-      await tester.pumpAndSettle();
       expect(submissions.single['avatar'], same(replacement));
       await _tap(tester, 'avatar_clear');
       expect(form.values['avatar'], isNull);
+      expect(submissions, hasLength(1));
     },
   );
 

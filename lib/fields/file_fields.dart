@@ -129,6 +129,7 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
     FormBuilderFieldState<FormBuilderField<T>, T> state,
   ) async {
     if (!widget.editable || _picking) return;
+    final onConfirmed = PickerSubmission.callbackOf(context);
     final field = widget.field;
     final initial = state.value;
     final modelValue = field.inputFor(widget.form).value;
@@ -185,6 +186,7 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
       }
       final next = [if (field.multiple) ...current, ...candidates];
       state.didChange(field.asValue(next));
+      onConfirmed?.call();
     } finally {
       _picking = false;
     }

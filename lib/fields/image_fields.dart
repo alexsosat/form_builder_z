@@ -230,6 +230,7 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
     FormBuilderFieldState<FormBuilderField<XFile>, XFile> state,
   ) async {
     if (!_editable || _picking || _session != null) return;
+    final onConfirmed = PickerSubmission.callbackOf(context);
     FocusManager.instance.primaryFocus?.unfocus();
     final revision = ++_pickRevision;
     final initialValue = state.value;
@@ -276,6 +277,7 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
         }
       }
       state.didChange(picked);
+      onConfirmed?.call();
     } finally {
       _picking = false;
     }
@@ -457,6 +459,7 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
     FormBuilderFieldState<FormBuilderField<List<XFile>>, List<XFile>> state,
   ) async {
     if (!_editable || _picking || _session != null) return;
+    final onConfirmed = PickerSubmission.callbackOf(context);
     final existing = state.value ?? const <XFile>[];
     final maxImages = widget.field.maxImages;
     if (maxImages != null && existing.length >= maxImages) return;
@@ -528,6 +531,7 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
         }
       }
       state.didChange(List<XFile>.unmodifiable(<XFile>[...current, ...picked]));
+      onConfirmed?.call();
     } finally {
       _picking = false;
     }

@@ -115,6 +115,7 @@ class _CurrencyFieldControlState extends State<_CurrencyFieldControl> {
 
   Future<void> _openCalculator() async {
     if (!_calculatorAvailable || _session != null) return;
+    final onConfirmed = PickerSubmission.callbackOf(context);
     final state = _fieldState;
     if (state == null) return;
     final field = widget.field;
@@ -166,6 +167,7 @@ class _CurrencyFieldControlState extends State<_CurrencyFieldControl> {
     if ((_fieldState?.value ?? '') != (text ?? '')) {
       _fieldState?.didChange(text);
     }
+    onConfirmed?.call();
   }
 
   @override

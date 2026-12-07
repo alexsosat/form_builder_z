@@ -103,17 +103,22 @@ void main() {
   });
 
   for (final (input, field, multiple) in <(InputEntity, Field, bool)>[
-    (document, Field.file(document), false),
-    (attachments, Field.files(attachments), true),
+    (document, Field.file(document, maxSize: 10), false),
+    (attachments, Field.files(attachments, maxSize: 10), true),
   ]) {
-    testWidgets('submitting opens the ${input.field} picker once', (
+    testWidgets('final ${input.field} submits only accepted files', (
       tester,
     ) async {
       const first = InputEntity<String>.pure(field: 'first');
       final form = FormattedForm([first, input]);
+      final submissions = <Map<String, dynamic>>[];
       await tester.pumpWidget(
         host(
-          TestFormWidget(form: form, declarations: [Field.text(first), field]),
+          TestFormWidget(
+            form: form,
+            declarations: [Field.text(first), field],
+            onSubmit: submissions.add,
+          ),
         ),
       );
       await enter(tester, 'first', 'draft');
@@ -122,8 +127,53 @@ void main() {
 
       expect(picker.calls, [(multiple, FileType.any, null)]);
       expect(form.values[input.field], isNull);
+      expect(submissions, isEmpty);
+
+      final oversized = _File('large.txt', size: 11);
+      picker.single = Future.value(oversized);
+      picker.batch = [oversized];
+      await _tap(tester, '${input.field}_pick');
+      expect(form.values[input.field], isNull);
+      expect(submissions, isEmpty);
+
+      final accepted = _File('valid.txt', size: 10);
+      picker.single = Future.value(accepted);
+      picker.batch = [accepted];
+      await _tap(tester, '${input.field}_pick');
+      expect(submissions.single[input.field], multiple ? [accepted] : accepted);
     });
   }
+
+  testWidgets('final file waits for model size validation before submitting', (
+    tester,
+  ) async {
+    const input = PlatformFileInput.pure(
+      field: 'document',
+      validators: [PlatformFileSizeValidator(10)],
+    );
+    final form = FormattedForm([input]);
+    final length = Completer<int?>();
+    final file = _File('pending.txt', readLength: length.future);
+    picker.single = Future.value(file);
+    final submissions = <Map<String, dynamic>>[];
+    await tester.pumpWidget(
+      host(
+        TestFormWidget(
+          form: form,
+          declarations: [Field.file(input)],
+          onSubmit: submissions.add,
+        ),
+      ),
+    );
+    await _tap(tester, 'document_pick');
+    expect(form.values['document'], same(file));
+    expect(submissions, isEmpty);
+
+    length.complete(10);
+    await tester.pumpAndSettle();
+    expect(submissions.single['document'], same(file));
+    expect(file.lengthCalls, 1);
+  });
 
   test(
     'PlatformFile size validators use metadata or await a single size lookup',
@@ -345,8 +395,6 @@ void main() {
       picker.single = Future.value(replacement);
       await _tap(tester, 'document_pick');
       expect(key.currentState!.errors, isEmpty);
-      await tester.tap(find.text('Submit'));
-      await tester.pumpAndSettle();
       expect(submissions.single['document'], same(replacement));
     },
   );

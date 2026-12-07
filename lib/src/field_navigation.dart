@@ -2,6 +2,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 
+/// Reports explicit picker confirmation to the generated form.
+class PickerSubmission extends InheritedWidget {
+  const PickerSubmission({
+    super.key,
+    required this.onConfirmed,
+    required super.child,
+  });
+
+  final VoidCallback? onConfirmed;
+
+  static VoidCallback? callbackOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<PickerSubmission>()?.onConfirmed;
+
+  @override
+  bool updateShouldNotify(PickerSubmission oldWidget) =>
+      onConfirmed != oldWidget.onConfirmed;
+}
+
 /// Opens a field's existing picker in response to submitting another field.
 class _OpenFormFieldIntent extends Intent {
   const _OpenFormFieldIntent();

@@ -1551,6 +1551,26 @@ class _CheckboxField extends _InputField<bool> {
   );
 }
 
+final _observedPickerRoutes = Expando<bool>();
+
+Widget _reportPickerResult<R>(
+  BuildContext context,
+  Widget? child,
+  VoidCallback onConfirmed,
+) {
+  final route = ModalRoute.of<R>(context);
+  if (route != null && _observedPickerRoutes[route] != true) {
+    _observedPickerRoutes[route] = true;
+    unawaited(
+      route.popped.then((result) {
+        // Let the picker commit the route result before validating the form.
+        if (result != null) scheduleMicrotask(onConfirmed);
+      }),
+    );
+  }
+  return child ?? const SizedBox.shrink();
+}
+
 class _DateTimeField extends _InputField<DateTime> {
   const _DateTimeField({
     required super.entity,
@@ -1578,19 +1598,30 @@ class _DateTimeField extends _InputField<DateTime> {
     required bool formEnabled,
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
-  }) => FormBuilderDateTimePicker(
-    key: ValueKey(entity.field),
-    name: entity.field,
-    initialValue: inputFor(form).value,
-    validator: validator ?? (value) => validateValue(form, value),
-    onChanged: onChanged,
-    decoration: effectiveDecoration,
-    enabled: formEnabled && enabled,
-    autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
-    inputType: inputType,
-    firstDate: firstDate,
-    lastDate: lastDate,
-  );
+  }) {
+    final onConfirmed = PickerSubmission.callbackOf(context);
+    return FormBuilderDateTimePicker(
+      key: ValueKey(entity.field),
+      name: entity.field,
+      initialValue: inputFor(form).value,
+      validator: validator ?? (value) => validateValue(form, value),
+      onChanged: onChanged,
+      decoration: effectiveDecoration,
+      enabled: formEnabled && enabled,
+      autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
+      inputType: inputType,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      transitionBuilder: onConfirmed == null
+          ? null
+          : (context, child) {
+              if (inputType == InputType.both && child is! TimePickerDialog) {
+                return child ?? const SizedBox.shrink();
+              }
+              return _reportPickerResult<Object>(context, child, onConfirmed);
+            },
+    );
+  }
 }
 
 class _DateRangeField extends _InputField<DateTimeRange> {
@@ -1618,18 +1649,25 @@ class _DateRangeField extends _InputField<DateTimeRange> {
     required bool formEnabled,
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
-  }) => FormBuilderDateRangePicker(
-    key: ValueKey(entity.field),
-    name: entity.field,
-    initialValue: inputFor(form).value,
-    validator: validator ?? (value) => validateValue(form, value),
-    onChanged: onChanged,
-    decoration: effectiveDecoration,
-    enabled: formEnabled && enabled,
-    autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
-    firstDate: firstDate,
-    lastDate: lastDate,
-  );
+  }) {
+    final onConfirmed = PickerSubmission.callbackOf(context);
+    return FormBuilderDateRangePicker(
+      key: ValueKey(entity.field),
+      name: entity.field,
+      initialValue: inputFor(form).value,
+      validator: validator ?? (value) => validateValue(form, value),
+      onChanged: onChanged,
+      decoration: effectiveDecoration,
+      enabled: formEnabled && enabled,
+      autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      pickerBuilder: onConfirmed == null
+          ? null
+          : (context, child) =>
+                _reportPickerResult<DateTimeRange>(context, child, onConfirmed),
+    );
+  }
 }
 
 class _DropdownField<T> extends _InputField<T> {
@@ -1655,17 +1693,39 @@ class _DropdownField<T> extends _InputField<T> {
     required bool formEnabled,
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
-  }) => FormBuilderDropdown<T>(
-    key: ValueKey(entity.field),
-    name: entity.field,
-    items: items,
-    initialValue: inputFor(form).value,
-    validator: validator ?? (value) => validateValue(form, value),
-    onChanged: onChanged,
-    decoration: effectiveDecoration,
-    enabled: formEnabled && enabled,
-    autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
-  );
+  }) {
+    final onConfirmed = PickerSubmission.callbackOf(context);
+    return FormBuilderDropdown<T>(
+      key: ValueKey(entity.field),
+      name: entity.field,
+      items: onConfirmed == null
+          ? items
+          : [
+              for (final item in items)
+                DropdownMenuItem<T>(
+                  key: item.key,
+                  value: item.value,
+                  enabled: item.enabled,
+                  alignment: item.alignment,
+                  onTap: () {
+                    item.onTap?.call();
+                    // Material commits the selected item after onTap returns.
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => onConfirmed(),
+                    );
+                  },
+                  child: item.child,
+                ),
+            ],
+
+      initialValue: inputFor(form).value,
+      validator: validator ?? (value) => validateValue(form, value),
+      onChanged: onChanged,
+      decoration: effectiveDecoration,
+      enabled: formEnabled && enabled,
+      autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
+    );
+  }
 }
 
 /// Build a control using `state.didChange(value)` and respect `state.enabled`.

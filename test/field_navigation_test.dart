@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import 'package:flutter_simple_calculator/flutter_simple_calculator.dart';
@@ -28,6 +30,21 @@ class _ConditionalForm extends FormWidget<FormattedForm> {
     Field.text(_disabled, enabled: false),
     Field.text(_readOnly, readOnly: true),
     Field.number(_last),
+  ];
+}
+
+class _RevealingPickerForm extends FormWidget<FormattedForm> {
+  const _RevealingPickerForm({required super.form, required super.onSubmit});
+
+  static const choice = InputEntity<int>.pure(field: 'choice');
+
+  @override
+  List<Object> fields() => [
+    Field.picker<int>(
+      choice,
+      options: const [FormBuilderFieldOption(value: 1, child: Text('Reveal'))],
+    ),
+    Field.text(_conditional, hidden: form.values['choice'] == null),
   ];
 }
 
@@ -79,7 +96,93 @@ void main() {
     );
     await _submitField(tester, TextInputAction.done);
     expect(node('last').hasFocus, isFalse);
-    expect(submissions, 0);
+    expect(submissions, 1);
+  });
+
+  testWidgets('Done validates and shares the in-flight submit guard', (
+    tester,
+  ) async {
+    const requiredFirst = InputEntity<String>.pure(
+      field: 'first',
+      validators: [RequiredValidator(errorText: 'Enter first')],
+    );
+    final form = FormattedForm([requiredFirst, _last]);
+    final pending = Completer<void>();
+    final submissions = <Map<String, dynamic>>[];
+    final failures = <Map<String, String>>[];
+    await tester.pumpWidget(
+      host(
+        TestFormWidget(
+          form: form,
+          declarations: [Field.text(requiredFirst), Field.number(_last)],
+          onSubmit: (values) {
+            submissions.add(values);
+            return pending.future;
+          },
+          onFailure: failures.add,
+          submitButtonBuilder: (_, submit, _) =>
+              ElevatedButton(onPressed: submit, child: const Text('Submit')),
+        ),
+      ),
+    );
+
+    await enter(tester, 'last', '42');
+    await _submitField(tester, TextInputAction.done);
+    expect(failures, [
+      {'first': 'Enter first'},
+    ]);
+    expect(submissions, isEmpty);
+    expect(
+      form
+          .formKey!
+          .currentState!
+          .fields['first']!
+          .effectiveFocusNode
+          .hasPrimaryFocus,
+      isTrue,
+    );
+
+    await enter(tester, 'first', 'ready');
+    await _submitField(tester, TextInputAction.next);
+    await _submitField(tester, TextInputAction.done);
+    expect(submissions, [
+      {'first': 'ready', 'last': 42.0},
+    ]);
+
+    await enter(tester, 'last', '43');
+    await _submitField(tester, TextInputAction.done);
+    expect(submissions, [
+      {'first': 'ready', 'last': 42.0},
+    ]);
+    expect(
+      tester
+          .widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Submit'))
+          .onPressed,
+      isNull,
+    );
+    pending.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a picker can reveal a later field without submitting', (
+    tester,
+  ) async {
+    final form = FormattedForm([_RevealingPickerForm.choice, _conditional]);
+    final submissions = <Map<String, dynamic>>[];
+    await tester.pumpWidget(
+      host(_RevealingPickerForm(form: form, onSubmit: submissions.add)),
+    );
+    await tester.tap(find.byKey(const ValueKey('choice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reveal'));
+    await tester.pumpAndSettle();
+    expect(submissions, isEmpty);
+    expect(form.values['choice'], 1);
+    await enter(tester, 'conditional', 'ready');
+    await _submitField(tester, TextInputAction.done);
+    expect(submissions, [
+      {'choice': 1, 'conditional': 'ready'},
+    ]);
   });
 
   testWidgets('outside taps clear focus and reach their target', (
@@ -179,15 +282,15 @@ void main() {
   testWidgets('combined date and time picker keeps its two-step flow', (
     tester,
   ) async {
-    final form = FormattedForm([
-      _first,
-      date.dirty(value: DateTime(2025, 3, 20)),
-    ]);
+    final initial = DateTime(2025, 3, 20);
+    final form = FormattedForm([_first, date.dirty(value: initial)]);
+    final submissions = <Map<String, dynamic>>[];
     await tester.pumpWidget(
       host(
         TestFormWidget(
           form: form,
           declarations: [Field.text(_first), Field.datetime(date)],
+          onSubmit: submissions.add,
         ),
       ),
     );
@@ -197,9 +300,20 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.byType(TimePickerDialog), findsOneWidget);
+    expect(submissions, isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(submissions, isEmpty);
+    expect(form.values['date'], initial);
+
+    await tester.tap(find.byKey(const ValueKey('date')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(form.values['date'], isA<DateTime>());
+    expect(submissions, isEmpty);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(submissions.single['date'], form.values['date']);
   });
 
   testWidgets('masked and inline currency fields submit like text fields', (
@@ -226,17 +340,67 @@ void main() {
     expect(fields['conditional']!.effectiveFocusNode.hasPrimaryFocus, isTrue);
   });
 
-  final pickers = <(String, InputEntity, Field, Finder)>[
-    ('date', date, Field.date(date), find.byType(DatePickerDialog)),
+  testWidgets(
+    'selector controller can update an open final picker without submitting',
+    (tester) async {
+      final form = FormattedForm([choice]);
+      final controller = SelectorFieldController<int, int>();
+      final submissions = <Map<String, dynamic>>[];
+      await tester.pumpWidget(
+        host(
+          TestFormWidget(
+            form: form,
+            onSubmit: submissions.add,
+            declarations: [
+              Field.selector<int>(
+                choice,
+                controller: controller,
+                items: (_, _) => [1],
+                popupProps: const PopupProps.dialog(),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(controller.open(), isTrue);
+      await tester.pumpAndSettle();
+      expect(controller.setValue(2), isTrue);
+      await tester.pumpAndSettle();
+      expect(
+        controller.retrieveItems(autoSelectIfOneItem: true),
+        completion([1]),
+      );
+      await tester.pumpAndSettle();
+      expect(form.values['choice'], 1);
+      expect(controller.close(), isTrue);
+      await tester.pumpAndSettle();
+      expect(submissions, isEmpty);
+    },
+  );
+
+  final initial = DateTime(2025, 3, 20);
+  final pickers = <(String, InputEntity, Field, Finder, String, Object)>[
+    (
+      'date',
+      date.dirty(value: initial),
+      Field.date(date),
+      find.byType(DatePickerDialog),
+      'OK',
+      initial,
+    ),
     (
       'date range',
-      range,
+      range.dirty(
+        value: DateTimeRange(start: initial, end: initial),
+      ),
       Field.dateRange(
         range,
         firstDate: DateTime(2020),
         lastDate: DateTime(2100),
       ),
       find.byType(DateRangePickerDialog),
+      'Save',
+      DateTimeRange(start: initial, end: initial),
     ),
     (
       'dropdown',
@@ -246,6 +410,8 @@ void main() {
         items: const [DropdownMenuItem(value: 1, child: Text('Dropdown item'))],
       ),
       find.text('Dropdown item').hitTestable(),
+      'Dropdown item',
+      1,
     ),
     (
       'option picker',
@@ -257,6 +423,8 @@ void main() {
         ],
       ),
       find.byType(BottomSheet),
+      'Option',
+      1,
     ),
     (
       'selector',
@@ -267,6 +435,28 @@ void main() {
         popupProps: const PopupProps.dialog(),
       ),
       find.byType(Dialog),
+      '1',
+      1,
+    ),
+    (
+      'modal sheet selector',
+      choice,
+      Field.selector<int>(choice, items: (_, _) => [1, 2]),
+      find.byType(BottomSheet),
+      '1',
+      1,
+    ),
+    (
+      'persistent selector',
+      choice,
+      Field.selector<int>(
+        choice,
+        items: (_, _) => [1, 2],
+        popupProps: const PopupProps.bottomSheet(),
+      ),
+      find.byType(BottomSheet),
+      '1',
+      1,
     ),
     (
       'multi-selector',
@@ -277,22 +467,28 @@ void main() {
         popupProps: const PopupPropsMultiSelection.dialog(),
       ),
       find.byType(Dialog),
+      'OK',
+      [1],
     ),
     (
       'calculator',
-      price,
+      price.dirty(value: 12.5),
       Field.currency(price, currency: 'USD', showCalculator: true),
       find.byType(SimpleCalculator),
+      'Done',
+      12.5,
     ),
   ];
-  for (final (label, input, picker, popup) in pickers) {
-    testWidgets('submitting opens the $label once', (tester) async {
+  for (final (label, input, picker, popup, confirm, expected) in pickers) {
+    testWidgets('final $label submits only after confirmation', (tester) async {
       final form = FormattedForm([_first, input]);
+      final submissions = <Map<String, dynamic>>[];
       await tester.pumpWidget(
         host(
           TestFormWidget(
             form: form,
             declarations: [Field.text(_first), picker],
+            onSubmit: submissions.add,
           ),
         ),
       );
@@ -306,8 +502,21 @@ void main() {
       await _submitField(tester, TextInputAction.next);
       expect(popup, findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+
       await tester.pumpAndSettle();
       expect(popup, findsNothing);
+      expect(submissions, isEmpty);
+
+      await tester.tap(find.byKey(ValueKey(input.field)));
+      await tester.pumpAndSettle();
+      if (label == 'multi-selector') {
+        await tester.tapAt(tester.getCenter(find.text('1')));
+        await tester.pumpAndSettle();
+        expect(submissions, isEmpty);
+      }
+      await tester.tap(find.text(confirm).hitTestable().last);
+      await tester.pumpAndSettle();
+      expect(submissions.single[input.field], expected);
     });
   }
 }

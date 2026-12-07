@@ -72,6 +72,7 @@ class _PickerField<T> extends _InputField<T> {
   Future<void> _select(
     FormBuilderFieldState<FormBuilderField<T>, T> state,
   ) async {
+    final onConfirmed = PickerSubmission.callbackOf(state.context);
     final selection = await showModalBottomSheet<_PickerSelection<T>>(
       context: state.context,
       builder: (context) => SafeArea(
@@ -111,6 +112,7 @@ class _PickerField<T> extends _InputField<T> {
     );
     if (selection != null && state.mounted && state.enabled) {
       state.didChange(selection.value);
+      onConfirmed?.call();
     }
   }
 }
@@ -493,16 +495,15 @@ class SelectorFieldController<Item, Value> {
     bool autoSelectIfOneItem = false,
     bool filterDisabledItems = false,
   }) async {
-    final selector = _control?._selectorKey.currentState;
-    if (selector == null) {
+    final control = _control;
+    if (control == null) {
       throw StateError('The selector field controller is not attached.');
     }
-    return await selector.retrieveItems(
-          filter: filter,
-          autoSelectIfOneItem: autoSelectIfOneItem,
-          filterDisabledItems: filterDisabledItems,
-        ) ??
-        <Item>[];
+    return control._retrieveItems(
+      filter: filter,
+      filterDisabledItems: filterDisabledItems,
+      autoSelectIfOneItem: autoSelectIfOneItem,
+    );
   }
 
   void _attach(_SelectorControlState<Value, Item> control) {
@@ -610,6 +611,7 @@ class _SelectorControlState<T, V> extends State<_SelectorControl<T, V>> {
   final _selectorKey = GlobalKey<selector_plus.SelectorPlusState<V>>();
   late final T? _initialValue = widget.value;
   bool _syncing = false;
+  bool _selectingProgrammatically = false;
   bool _opening = false;
   WeakReference<selector_plus.SelectorPlusPopupState<V>>? _closingPopup;
 
@@ -617,6 +619,49 @@ class _SelectorControlState<T, V> extends State<_SelectorControl<T, V>> {
   void initState() {
     super.initState();
     widget.controller?._attach(this);
+  }
+
+  Future<List<V>> _retrieveItems({
+    required String filter,
+    required bool filterDisabledItems,
+    required bool autoSelectIfOneItem,
+  }) async {
+    final selector = _selectorKey.currentState;
+    if (selector == null) {
+      throw StateError('The selector field controller is not attached.');
+    }
+    final items =
+        await selector.retrieveItems(
+          filter: filter,
+          filterDisabledItems: filterDisabledItems,
+        ) ??
+        <V>[];
+    if (autoSelectIfOneItem && items.length == 1 && selector.mounted) {
+      _selectingProgrammatically = true;
+      try {
+        selector.changeSelectedItems(items);
+      } finally {
+        _selectingProgrammatically = false;
+      }
+    }
+    return items;
+  }
+
+  bool get _confirmingPopup {
+    final popup = _selectorKey.currentState?.getPopupState;
+    if (_selectingProgrammatically ||
+        popup == null ||
+        identical(popup, _closingPopup?.target)) {
+      return false;
+    }
+    // SelectorPlus closes the popup before invoking its selection callback.
+    // Persistent bottom sheets close their own animation on the form route.
+    final route = ModalRoute.of(popup.context);
+    if (route != ModalRoute.of(context)) {
+      return route?.isActive == false;
+    }
+    final sheet = popup.context.findAncestorWidgetOfExactType<BottomSheet>();
+    return sheet?.animationController?.status == AnimationStatus.reverse;
   }
 
   bool _open({bool onlyIfNull = false}) {
@@ -714,7 +759,10 @@ class _SelectorControlState<T, V> extends State<_SelectorControl<T, V>> {
         (value) {
           if (_syncing) return;
           if (widget.enabled) {
+            final onConfirmed = PickerSubmission.callbackOf(context);
+            final confirmed = onConfirmed != null && _confirmingPopup;
             widget.onChanged(value);
+            if (confirmed) onConfirmed();
           } else {
             _syncAfterBuild();
           }

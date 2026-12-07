@@ -8,6 +8,7 @@ import '../fields/field.dart';
 import '../models/form_entity.dart';
 import '../src/dummy_value_initializer.dart';
 import '../src/field_navigation.dart';
+import '../validators/src/file/picked_file_size_validators.dart';
 
 typedef FormSubmit = FutureOr<void> Function(Map<String, dynamic> values);
 typedef FormLayoutBuilder = Widget Function(
@@ -440,6 +441,7 @@ class FormWidgetState extends State<FormWidget> {
     final next = _nextField(name);
     if (next == null) {
       source.effectiveFocusNode.unfocus();
+      unawaited(_submit());
       return;
     }
     final target = fields?[next.name];
@@ -461,6 +463,31 @@ class FormWidgetState extends State<FormWidget> {
       target.ensureScrollableVisibility();
       openFormField(target);
     });
+  }
+
+  Future<void> _submitConfirmedPicker(String name, int revision) async {
+    if (!mounted || revision != _revision || _isSubmitting) return;
+    final last = _fields.reversed.where(_canAdvanceTo).firstOrNull;
+    if (last == null || last.name != name) return;
+
+    final input = last.inputFor(widget.form);
+    final sizeValidators = input.validators
+        .whereType<PickedFileSizeValidator>();
+    if (sizeValidators.isNotEmpty) {
+      // Finish the selected file checks before running synchronous form validation.
+      final submissionRevision = _submissionRevision;
+      await Future.wait(
+        sizeValidators.map((validator) => validator.validateAsync(input.value)),
+      );
+      if (!mounted ||
+          revision != _revision ||
+          submissionRevision != _submissionRevision ||
+          !identical(widget.form.values[name], input.value) ||
+          _fields.reversed.where(_canAdvanceTo).firstOrNull?.name != name) {
+        return;
+      }
+    }
+    await _submit();
   }
 
   void _unfocusFields() {
@@ -503,25 +530,32 @@ class FormWidgetState extends State<FormWidget> {
         _readFields();
       }
     }
+    final revision = _revision;
     final fields = <String, Widget>{
       for (final field in _fields)
         field.name: KeyedSubtree(
           key: _fieldKeys.putIfAbsent(field.name, () => GlobalKey()),
           child: _guardInteraction(
             field,
-            field.buildField(
-              context,
-              form: widget.form,
-              onChanged: (_) => _onChanged(field.name),
-              onSubmitted: () => _advanceFrom(field.name),
-              defaultTextInputAction: _nextField(field.name) == null
-                  ? TextInputAction.done
-                  : TextInputAction.next,
-              validator: (value) => _fields
-                  .firstWhere((current) => current.name == field.name)
-                  .validateValue(widget.form, value),
-              formEnabled: widget.enabled,
-              autovalidateMode: widget.autovalidateMode,
+            PickerSubmission(
+              onConfirmed: widget.onSubmit == null
+                  ? null
+                  : () =>
+                        unawaited(_submitConfirmedPicker(field.name, revision)),
+              child: field.buildField(
+                context,
+                form: widget.form,
+                onChanged: (_) => _onChanged(field.name),
+                onSubmitted: () => _advanceFrom(field.name),
+                defaultTextInputAction: _nextField(field.name) == null
+                    ? TextInputAction.done
+                    : TextInputAction.next,
+                validator: (value) => _fields
+                    .firstWhere((current) => current.name == field.name)
+                    .validateValue(widget.form, value),
+                formEnabled: widget.enabled,
+                autovalidateMode: widget.autovalidateMode,
+              ),
             ),
           ),
         ),
