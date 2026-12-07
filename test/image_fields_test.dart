@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'form_widget_test.dart' show TestFormWidget, host;
+import 'form_widget_test.dart' show TestFormWidget, enter, host;
 import 'formatted_fields_test.dart' show FormattedForm;
 
 class _Picker extends ImagePicker {
@@ -57,6 +57,38 @@ Future<void> _tap(WidgetTester tester, String target) async {
 }
 
 void main() {
+  for (final multiple in [false, true]) {
+    testWidgets(
+      'submitting opens the ${multiple ? 'gallery' : 'image'} picker once',
+      (tester) async {
+        const first = InputEntity<String>.pure(field: 'first');
+        const avatar = XFileInput.pure(field: 'avatar');
+        const gallery = XFileListInput.pure(field: 'gallery');
+        final InputEntity input = multiple ? gallery : avatar;
+        final picker = _Picker();
+        final field = multiple
+            ? Field.images(gallery, source: ImageSource.gallery, picker: picker)
+            : Field.image(avatar, source: ImageSource.gallery, picker: picker);
+        final form = FormattedForm([first, input]);
+        await tester.pumpWidget(
+          host(
+            TestFormWidget(
+              form: form,
+              declarations: [Field.text(first), field],
+            ),
+          ),
+        );
+        await enter(tester, 'first', 'draft');
+        await tester.testTextInput.receiveAction(TextInputAction.next);
+        await tester.pumpAndSettle();
+
+        expect(picker.sources, multiple ? isEmpty : [ImageSource.gallery]);
+        expect(picker.limits, multiple ? [null] : isEmpty);
+        expect(form.values[input.field], isNull);
+      },
+    );
+  }
+
   test(
     'XFile size validators await byte counts and enforce per-image limits',
     () async {

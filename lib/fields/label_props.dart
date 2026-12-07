@@ -23,6 +23,7 @@ class LabelProps {
     this.position = LabelPosition.auto,
     this.style,
     this.spacing = 8,
+    this.isRequired = false,
   }) : assert(spacing >= 0);
 
   /// Display text for the label.
@@ -37,6 +38,9 @@ class LabelProps {
   /// Vertical gap between the top [Text] widget and the field when [position] is [LabelPosition.outside].
   final double spacing;
 
+  /// Shows a red asterisk beside the label. Defaults to false.
+  final bool isRequired;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -44,8 +48,9 @@ class LabelProps {
           name == other.name &&
           position == other.position &&
           style == other.style &&
-          spacing == other.spacing;
+          spacing == other.spacing &&
+          isRequired == other.isRequired;
 
   @override
-  int get hashCode => Object.hash(name, position, style, spacing);
+  int get hashCode => Object.hash(name, position, style, spacing, isRequired);
 }

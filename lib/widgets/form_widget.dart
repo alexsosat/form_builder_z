@@ -7,6 +7,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import '../fields/field.dart';
 import '../models/form_entity.dart';
 import '../src/dummy_value_initializer.dart';
+import '../src/field_navigation.dart';
 
 typedef FormSubmit = FutureOr<void> Function(Map<String, dynamic> values);
 typedef FormLayoutBuilder = Widget Function(
@@ -81,6 +82,7 @@ class FormWidgetState extends State<FormWidget> {
   bool _isSubmitting = false;
   int _revision = 0;
   int _submissionRevision = 0;
+  int _focusRevision = 0;
   bool _syncScheduled = false;
   final _pendingChanges = <String, dynamic>{};
   final _fieldKeys = <String, GlobalKey>{};
@@ -408,6 +410,71 @@ class FormWidgetState extends State<FormWidget> {
     return result;
   }
 
+  bool _canAdvanceTo(Field field) =>
+      widget.enabled && field.enabled && !field.hidden && !field.readOnly;
+
+  Field? _nextField(String name) {
+    final index = _fields.indexWhere((field) => field.name == name);
+    if (index == -1) return null;
+    return _fields.skip(index + 1).where(_canAdvanceTo).firstOrNull;
+  }
+
+  void _advanceFrom(String name) {
+    final fields = _formKey.currentState?.fields;
+    final source = fields?[name];
+    if (source == null ||
+        !source.enabled ||
+        !source.effectiveFocusNode.hasFocus ||
+        !_fields.any((field) => field.name == name && _canAdvanceTo(field))) {
+      return;
+    }
+    // Providing onEditingComplete replaces EditableText's default handling.
+    source.effectiveFocusNode.context
+        ?.findAncestorStateOfType<EditableTextState>()
+        ?.widget
+        .controller
+        .clearComposing();
+
+    final focusRevision = ++_focusRevision;
+    final formRevision = _revision;
+    final next = _nextField(name);
+    if (next == null) {
+      source.effectiveFocusNode.unfocus();
+      return;
+    }
+    final target = fields?[next.name];
+    if (target == null) return;
+    target.focus();
+
+    // Wait for the focus change and any rebuild from the preceding edit.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          focusRevision != _focusRevision ||
+          formRevision != _revision ||
+          !target.mounted ||
+          !target.enabled ||
+          ModalRoute.of(target.context)?.isCurrent == false ||
+          !target.effectiveFocusNode.hasPrimaryFocus ||
+          _nextField(name)?.name != next.name) {
+        return;
+      }
+      target.ensureScrollableVisibility();
+      openFormField(target);
+    });
+  }
+
+  void _unfocusFields() {
+    _focusRevision++;
+    final focused = FocusManager.instance.primaryFocus;
+    if (focused == null) return;
+    final fieldKeys = _fieldKeys.values.toSet();
+    focused.context?.visitAncestorElements((element) {
+      if (!fieldKeys.contains(element.widget.key)) return true;
+      focused.unfocus();
+      return false;
+    });
+  }
+
   Widget _guardInteraction(Field field, Widget child) {
     final blocked = field.readOnly && !field.supportsReadOnlySelection;
     return Semantics(
@@ -446,6 +513,10 @@ class FormWidgetState extends State<FormWidget> {
               context,
               form: widget.form,
               onChanged: (_) => _onChanged(field.name),
+              onSubmitted: () => _advanceFrom(field.name),
+              defaultTextInputAction: _nextField(field.name) == null
+                  ? TextInputAction.done
+                  : TextInputAction.next,
               validator: (value) => _fields
                   .firstWhere((current) => current.name == field.name)
                   .validateValue(widget.form, value),
@@ -508,7 +579,7 @@ class FormWidgetState extends State<FormWidget> {
           children: _spaced(children, widget.mainAxisSpacing),
         );
     final submit = widget.enabled && !_isSubmitting ? _submit : null;
-    return KeyedSubtree(
+    final form = KeyedSubtree(
       key: ObjectKey(widget.form),
       child: FormBuilder(
         key: _formKey,
@@ -560,6 +631,11 @@ class FormWidgetState extends State<FormWidget> {
           ),
         ),
       ),
+    );
+    return TapRegion(
+      behavior: HitTestBehavior.translucent,
+      onTapOutside: (_) => _unfocusFields(),
+      child: form,
     );
   }
 }

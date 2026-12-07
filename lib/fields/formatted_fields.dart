@@ -177,7 +177,9 @@ class _CurrencyFieldControlState extends State<_CurrencyFieldControl> {
   @override
   Widget build(BuildContext context) {
     final field = widget.field;
-    return FormBuilderTextField(
+    final submission = _FieldSubmission.maybeOf(context);
+    final open = field.showCalculator ? _openCalculator : null;
+    final input = FormBuilderTextField(
       key: ValueKey(field.entity.field),
       name: field.entity.field,
       initialValue: field.encode(field.inputFor(widget.form).value),
@@ -203,9 +205,14 @@ class _CurrencyFieldControlState extends State<_CurrencyFieldControl> {
           ? TextInputType.none
           : field.keyboardType,
       inputFormatters: field.inputFormatters,
-      onTap: field.showCalculator ? _openCalculator : null,
+      textInputAction: field.showCalculator ? null : submission?.defaultAction,
+      onEditingComplete: field.readOnly || field.showCalculator
+          ? null
+          : submission?.onSubmitted,
+      onTap: open,
       onTapAlwaysCalled: field.showCalculator,
     );
+    return fieldActivation(open: open, child: input);
   }
 }
 

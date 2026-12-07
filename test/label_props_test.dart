@@ -14,6 +14,7 @@ void main() {
       expect(props.position, LabelPosition.auto);
       expect(props.spacing, 8);
       expect(props.style, isNull);
+      expect(props.isRequired, isFalse);
     });
 
     test('supports value equality and rejects negative spacing', () {
@@ -34,11 +35,98 @@ void main() {
       expect(a, equals(b));
       expect(a.hashCode, equals(b.hashCode));
       expect(a, isNot(equals(c)));
+      const required = LabelProps(name: 'Email', isRequired: true);
+      const sameRequired = LabelProps(name: 'Email', isRequired: true);
+      expect(required, equals(sameRequired));
+      expect(required.hashCode, sameRequired.hashCode);
+      expect(required, isNot(equals(const LabelProps(name: 'Email'))));
       expect(
         () => LabelProps(name: 'Bad', spacing: -1),
         throwsA(isA<AssertionError>()),
       );
     });
+  });
+
+  for (final position in LabelPosition.values) {
+    testWidgets('shows a red asterisk for ${position.name} labels', (
+      tester,
+    ) async {
+      const input = InputEntity<String>.pure(field: 'email');
+      final form = FormattedForm([input]);
+      final field = Field.text(
+        input,
+        label: LabelProps(name: 'Email', position: position, isRequired: true),
+      );
+
+      await tester.pumpWidget(
+        host(TestFormWidget(form: form, declarations: [field])),
+      );
+
+      final labelFinder = find.text('Email *');
+      final label = tester.widget<Text>(labelFinder);
+      final span = label.textSpan! as TextSpan;
+      final marker = span.children!.single as TextSpan;
+      expect(span.text, 'Email');
+      expect(marker.text, ' *');
+      expect(marker.style?.color, Colors.red);
+      expect(field.effectiveLabelText, 'Email');
+
+      final fieldFinder = find.byKey(const ValueKey('email'));
+      final control = tester.widget<FormBuilderTextField>(fieldFinder);
+      if (position == LabelPosition.outside) {
+        expect(control.decoration.label, isNull);
+        expect(
+          tester.getTopLeft(fieldFinder).dy -
+              tester.getBottomLeft(labelFinder).dy,
+          closeTo(8, 0.01),
+        );
+      } else {
+        expect(control.decoration.label, same(label));
+        expect(control.decoration.floatingLabelBehavior?.name, position.name);
+      }
+    });
+  }
+
+  testWidgets('required toggle titles show a single marker', (tester) async {
+    const terms = BoolInput.pure(field: 'terms');
+    const alerts = BoolInput.pure(field: 'alerts');
+    const outside = BoolInput.pure(field: 'outside');
+    final form = FormattedForm([terms, alerts, outside]);
+
+    await tester.pumpWidget(
+      host(
+        TestFormWidget(
+          form: form,
+          declarations: [
+            Field.checkbox(
+              terms,
+              label: const LabelProps(name: 'Terms', isRequired: true),
+            ),
+            Field.switchBox(
+              alerts,
+              label: const LabelProps(name: 'Alerts', isRequired: true),
+              title: const Text('Custom alerts'),
+            ),
+            Field.switchBox(
+              outside,
+              label: const LabelProps(
+                name: 'Outside',
+                position: LabelPosition.outside,
+                isRequired: true,
+              ),
+              title: const Text('Outside title'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Terms *', findRichText: true), findsOneWidget);
+    expect(find.text('Custom alerts'), findsOneWidget);
+    expect(tester.widget<Text>(find.text(' *')).style?.color, Colors.red);
+    expect(find.text('Alerts *', findRichText: true), findsNothing);
+    expect(find.text('Outside *', findRichText: true), findsOneWidget);
+    expect(find.text('Outside title'), findsOneWidget);
   });
 
   testWidgets(
@@ -198,6 +286,7 @@ void main() {
       const note = InputEntity<String>.pure(field: 'note');
       final form = FormattedForm([note]);
       var position = LabelPosition.auto;
+      var isRequired = false;
 
       Widget buildPage() => host(
         TestFormWidget(
@@ -205,7 +294,11 @@ void main() {
           declarations: [
             Field.text(
               note,
-              label: LabelProps(name: 'Note', position: position),
+              label: LabelProps(
+                name: 'Note',
+                position: position,
+                isRequired: isRequired,
+              ),
             ),
           ],
         ),
@@ -234,6 +327,17 @@ void main() {
         isNull,
       );
       expect(find.text('Note'), findsOneWidget);
+
+      isRequired = true;
+      await tester.pumpWidget(buildPage());
+      expect(find.text('Note *', findRichText: true), findsOneWidget);
+      expect(find.text('Draft value'), findsOneWidget);
+
+      isRequired = false;
+      await tester.pumpWidget(buildPage());
+      expect(find.text('Note *', findRichText: true), findsNothing);
+      expect(find.text('Note'), findsOneWidget);
+      expect(find.text('Draft value'), findsOneWidget);
     },
   );
 

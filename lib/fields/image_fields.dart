@@ -332,7 +332,8 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
             field.clearable &&
             state.enabled &&
             (current != null || state.hasError);
-        return InputDecorator(
+        final open = state.enabled ? () => _pick(state) : null;
+        final input = InputDecorator(
           decoration: field.effectiveDecoration.copyWith(
             enabled: state.enabled,
             errorText: state.errorText,
@@ -350,7 +351,8 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
                     color: Colors.transparent,
                     child: InkWell(
                       key: ValueKey('${field.name}_pick'),
-                      onTap: state.enabled ? () => _pick(state) : null,
+                      focusNode: state.effectiveFocusNode,
+                      onTap: open,
                       child: current == null
                           ? (field.placeholder ??
                                 _EmptyImagePlaceholder(
@@ -377,6 +379,7 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
             ),
           ),
         );
+        return fieldActivation(open: open, child: input);
       },
     );
   }
@@ -599,7 +602,8 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
             state.enabled &&
             (items.length > 1 || (items.isNotEmpty && state.hasError));
 
-        return InputDecorator(
+        final open = canAdd ? () => _pick(state) : null;
+        final input = InputDecorator(
           decoration: field.effectiveDecoration.copyWith(
             enabled: state.enabled,
             errorText: state.errorText,
@@ -618,7 +622,7 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
                           color: Colors.transparent,
                           child: InkWell(
                             key: ValueKey('${field.name}_pick'),
-                            onTap: canAdd ? () => _pick(state) : null,
+                            onTap: open,
                             child:
                                 field.placeholder ??
                                 _EmptyImagePlaceholder(
@@ -675,7 +679,7 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
                                       .surfaceContainerHighest,
                                   child: InkWell(
                                     key: ValueKey('${field.name}_add'),
-                                    onTap: () => _pick(state),
+                                    onTap: open,
                                     child: Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
@@ -731,6 +735,11 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
                     ),
                   ],
                 ),
+        );
+        return fieldActivation(
+          open: open,
+          focusNode: state.effectiveFocusNode,
+          child: input,
         );
       },
     );

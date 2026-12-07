@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_simple_calculator/flutter_simple_calculator.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import 'package:multiple_result/multiple_result.dart';
 import 'package:selector_plus/selector_plus.dart' as selector_plus;
@@ -15,6 +15,7 @@ import 'package:selector_plus/selector_plus.dart' as selector_plus;
 import '../formatters/form_input_formatters.dart';
 import '../models/form_entity.dart';
 import '../models/input_entity.dart';
+import '../src/field_navigation.dart';
 import '../src/file_byte_length.dart';
 import '../validators/src/file/picked_file_size_validators.dart';
 import 'label_props.dart';
@@ -191,11 +192,7 @@ sealed class Field<T> {
   }) => _CheckboxField(
     entity: entity,
     label: label,
-    title:
-        title ??
-        (label?.position == LabelPosition.outside
-            ? const SizedBox.shrink()
-            : Text(label?.name ?? entity.field, style: label?.style)),
+    title: _toggleTitle(title, label, entity.field),
     decoration: decoration,
     enabled: enabled,
     hidden: hidden,
@@ -877,11 +874,7 @@ sealed class Field<T> {
     readOnly: readOnly,
     dummyValue: dummyValue,
     onChanged: onChanged,
-    title:
-        title ??
-        (label?.position == LabelPosition.outside
-            ? const SizedBox.shrink()
-            : Text(label?.name ?? entity.field, style: label?.style)),
+    title: _toggleTitle(title, label, entity.field),
   );
 
   static Field<double> slider(
@@ -1172,7 +1165,14 @@ sealed class Field<T> {
       LabelPosition.outside => null,
     };
     return base.copyWith(
-      labelText: labelProps.name,
+      label: labelProps.isRequired
+          ? _requiredLabelText(
+              labelProps.name,
+              textDirection: base.labelTextDirection,
+              overflow: TextOverflow.ellipsis,
+            )
+          : null,
+      labelText: labelProps.isRequired ? null : labelProps.name,
       labelStyle: labelProps.style ?? base.labelStyle,
       floatingLabelBehavior: behavior,
     );
@@ -1240,8 +1240,10 @@ sealed class Field<T> {
     required bool formEnabled,
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
+    VoidCallback? onSubmitted,
+    TextInputAction? defaultTextInputAction,
   }) {
-    final control = _buildControl(
+    Widget buildControl(BuildContext context) => _buildControl(
       context,
       form: form,
       onChanged: onChanged,
@@ -1249,6 +1251,13 @@ sealed class Field<T> {
       autovalidateMode: autovalidateMode,
       validator: validator,
     );
+    final control = onSubmitted == null
+        ? buildControl(context)
+        : _FieldSubmission(
+            onSubmitted: onSubmitted,
+            defaultAction: defaultTextInputAction,
+            child: Builder(builder: buildControl),
+          );
     if (!isInput) return control;
     final labelProps = label;
     final hasOutsideLabel = labelProps?.position == LabelPosition.outside;
@@ -1257,7 +1266,7 @@ sealed class Field<T> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (hasOutsideLabel) ...[
-          Text(labelProps!.name, style: labelProps.style),
+          _labelText(labelProps!),
           if (labelProps.spacing > 0) SizedBox(height: labelProps.spacing),
         ],
         control,
@@ -1273,6 +1282,25 @@ sealed class Field<T> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   });
+}
+
+class _FieldSubmission extends InheritedWidget {
+  const _FieldSubmission({
+    required this.onSubmitted,
+    required this.defaultAction,
+    required super.child,
+  });
+
+  final VoidCallback onSubmitted;
+  final TextInputAction? defaultAction;
+
+  static _FieldSubmission? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FieldSubmission>();
+
+  @override
+  bool updateShouldNotify(_FieldSubmission oldWidget) =>
+      onSubmitted != oldWidget.onSubmitted ||
+      defaultAction != oldWidget.defaultAction;
 }
 
 sealed class _InputField<T> extends Field<T> {
@@ -1373,6 +1401,7 @@ class _TextFieldControlState extends State<_TextFieldControl> {
   @override
   Widget build(BuildContext context) {
     final field = widget.field;
+    final submission = _FieldSubmission.maybeOf(context);
     final viewable = field.obscureText && field.viewable;
     final decoration = viewable
         ? field.effectiveDecoration.copyWith(
@@ -1403,7 +1432,10 @@ class _TextFieldControlState extends State<_TextFieldControl> {
       keyboardType: field.keyboardType,
       inputFormatters: field.inputFormatters,
       textCapitalization: field.textCapitalization,
-      textInputAction: field.textInputAction,
+      textInputAction:
+          field.textInputAction ??
+          (field.maxLines == 1 ? submission?.defaultAction : null),
+      onEditingComplete: field.readOnly ? null : submission?.onSubmitted,
     );
   }
 }
@@ -1454,26 +1486,31 @@ class _NumberField extends _InputField<double> {
     required bool formEnabled,
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
-  }) => FormBuilderTextField(
-    key: ValueKey(entity.field),
-    name: entity.field,
-    initialValue: encode(inputFor(form).value),
-    validator: validator ?? (value) => validateValue(form, value),
-    valueTransformer: (value) {
-      try {
-        return decode(value);
-      } on FormatException {
-        return inputFor(form).value;
-      }
-    },
-    onChanged: onChanged,
-    decoration: effectiveDecoration,
-    enabled: formEnabled && enabled,
-    readOnly: readOnly,
-    autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
-    keyboardType: keyboardType,
-    inputFormatters: inputFormatters,
-  );
+  }) {
+    final submission = _FieldSubmission.maybeOf(context);
+    return FormBuilderTextField(
+      key: ValueKey(entity.field),
+      name: entity.field,
+      initialValue: encode(inputFor(form).value),
+      validator: validator ?? (value) => validateValue(form, value),
+      valueTransformer: (value) {
+        try {
+          return decode(value);
+        } on FormatException {
+          return inputFor(form).value;
+        }
+      },
+      onChanged: onChanged,
+      decoration: effectiveDecoration,
+      enabled: formEnabled && enabled,
+      readOnly: readOnly,
+      autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      textInputAction: submission?.defaultAction,
+      onEditingComplete: readOnly ? null : submission?.onSubmitted,
+    );
+  }
 }
 
 class _CheckboxField extends _InputField<bool> {
@@ -1701,6 +1738,43 @@ class _WidgetField extends Field<Never> {
     required AutovalidateMode autovalidateMode,
     String? Function(Object?)? validator,
   }) => child;
+}
+
+const _requiredMarkerStyle = TextStyle(color: Colors.red);
+
+Text _labelText(LabelProps label) => label.isRequired
+    ? _requiredLabelText(label.name, style: label.style)
+    : Text(label.name, style: label.style);
+
+Text _requiredLabelText(
+  String name, {
+  TextStyle? style,
+  TextDirection? textDirection,
+  TextOverflow? overflow,
+}) => Text.rich(
+  TextSpan(
+    text: name,
+    children: const [TextSpan(text: ' *', style: _requiredMarkerStyle)],
+  ),
+  style: style,
+  textDirection: textDirection,
+  overflow: overflow,
+);
+
+Widget _toggleTitle(Widget? title, LabelProps? label, String fallback) {
+  if (label == null) return title ?? Text(fallback);
+  if (label.position == LabelPosition.outside) {
+    return title ?? const SizedBox.shrink();
+  }
+  if (title == null) return _labelText(label);
+  if (!label.isRequired) return title;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(child: title),
+      const Text(' *', style: _requiredMarkerStyle),
+    ],
+  );
 }
 
 InputDecoration _withoutDecorationLabel(InputDecoration decoration) {

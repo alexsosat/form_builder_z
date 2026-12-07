@@ -1,7 +1,6 @@
+import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../fields/field.dart';
-import '../widgets/form_widget.dart';
 import 'example_form.dart';
 
 /// Declare the UI once; pages instantiate this form widget directly.

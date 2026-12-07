@@ -38,13 +38,15 @@ class _PickerField<T> extends _InputField<T> {
       final selected = options
           .where((option) => option.value == state.value)
           .firstOrNull;
-      return InputDecorator(
+      final open = state.enabled ? () => _select(state) : null;
+      final input = InputDecorator(
         decoration: effectiveDecoration.copyWith(
           enabled: state.enabled,
           errorText: state.errorText,
         ),
         child: InkWell(
-          onTap: state.enabled ? () => _select(state) : null,
+          focusNode: state.effectiveFocusNode,
+          onTap: open,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
@@ -63,6 +65,7 @@ class _PickerField<T> extends _InputField<T> {
           ),
         ),
       );
+      return fieldActivation(open: open, child: input);
     },
   );
 
@@ -145,7 +148,9 @@ class _SwitchField extends _InputField<bool> {
     name: entity.field,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
-    decoration: effectiveDecoration,
+    decoration: label?.isRequired == true
+        ? _withoutDecorationLabel(effectiveDecoration)
+        : effectiveDecoration,
     enabled: formEnabled && enabled && !readOnly,
     autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
     initialValue: inputFor(form).value ?? false,
@@ -557,22 +562,27 @@ class _SelectorField<T, V> extends _InputField<T> {
     onChanged: onChanged,
     enabled: formEnabled && enabled && !readOnly && !hidden,
     autovalidateMode: hidden ? AutovalidateMode.disabled : autovalidateMode,
-    builder: (state) => _SelectorControl<T, V>(
-      value: state.value,
-      readValue: () => state.value,
-      controller: controller,
-      enabled: state.widget.enabled,
-      decoration: effectiveDecoration.copyWith(errorText: state.errorText),
-      selectorBuilder: selectorBuilder,
-      selectedItems: selectedItems,
-      onChanged: state.didChange,
-    ),
+    builder: (fieldState) {
+      final state = fieldState as FormBuilderFieldState<FormBuilderField<T>, T>;
+      return _SelectorControl<T, V>(
+        focusNode: state.effectiveFocusNode,
+        value: state.value,
+        readValue: () => state.value,
+        controller: controller,
+        enabled: state.widget.enabled,
+        decoration: effectiveDecoration.copyWith(errorText: state.errorText),
+        selectorBuilder: selectorBuilder,
+        selectedItems: selectedItems,
+        onChanged: state.didChange,
+      );
+    },
   );
 }
 
 class _SelectorControl<T, V> extends StatefulWidget {
   const _SelectorControl({
     required this.value,
+    required this.focusNode,
     required this.readValue,
     required this.controller,
     required this.enabled,
@@ -583,6 +593,7 @@ class _SelectorControl<T, V> extends StatefulWidget {
   });
 
   final T? value;
+  final FocusNode focusNode;
   final T? Function() readValue;
   final SelectorFieldController<V, T>? controller;
   final bool enabled;
@@ -692,19 +703,23 @@ class _SelectorControlState<T, V> extends State<_SelectorControl<T, V>> {
   @override
   Widget build(BuildContext context) => ExcludeFocus(
     excluding: !widget.enabled,
-    child: widget.selectorBuilder(
-      _selectorKey,
-      _initialValue,
-      widget.enabled,
-      widget.decoration,
-      (value) {
-        if (_syncing) return;
-        if (widget.enabled) {
-          widget.onChanged(value);
-        } else {
-          _syncAfterBuild();
-        }
-      },
+    child: fieldActivation(
+      focusNode: widget.focusNode,
+      open: _open,
+      child: widget.selectorBuilder(
+        _selectorKey,
+        _initialValue,
+        widget.enabled,
+        widget.decoration,
+        (value) {
+          if (_syncing) return;
+          if (widget.enabled) {
+            widget.onChanged(value);
+          } else {
+            _syncAfterBuild();
+          }
+        },
+      ),
     ),
   );
 }

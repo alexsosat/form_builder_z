@@ -11,6 +11,7 @@ export 'package:image_picker/image_picker.dart'
 export 'package:selector_plus/selector_plus.dart'
     show
         ClearButtonProps,
+        ClickProps,
         DropdownButtonProps,
         DropdownSuffixProps,
         ItemsLoadMode,

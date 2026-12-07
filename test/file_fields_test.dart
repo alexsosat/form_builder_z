@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'form_widget_test.dart' show TestFormWidget, host;
+import 'form_widget_test.dart' show TestFormWidget, enter, host;
 import 'formatted_fields_test.dart' show FormattedForm;
 
 final class _File extends PlatformFile {
@@ -101,6 +101,29 @@ void main() {
     FilePickerPlatform.instance = picker;
     addTearDown(() => FilePickerPlatform.instance = original);
   });
+
+  for (final (input, field, multiple) in <(InputEntity, Field, bool)>[
+    (document, Field.file(document), false),
+    (attachments, Field.files(attachments), true),
+  ]) {
+    testWidgets('submitting opens the ${input.field} picker once', (
+      tester,
+    ) async {
+      const first = InputEntity<String>.pure(field: 'first');
+      final form = FormattedForm([first, input]);
+      await tester.pumpWidget(
+        host(
+          TestFormWidget(form: form, declarations: [Field.text(first), field]),
+        ),
+      );
+      await enter(tester, 'first', 'draft');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+
+      expect(picker.calls, [(multiple, FileType.any, null)]);
+      expect(form.values[input.field], isNull);
+    });
+  }
 
   test(
     'PlatformFile size validators use metadata or await a single size lookup',

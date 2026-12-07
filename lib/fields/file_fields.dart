@@ -226,7 +226,8 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
         final limit = field.maxFiles;
         final canPick =
             state.enabled && (limit == null || files.length < limit);
-        return InputDecorator(
+        final open = canPick ? () => _pick(state) : null;
+        final input = InputDecorator(
           decoration: field.effectiveDecoration.copyWith(
             enabled: state.enabled,
             errorText: state.errorText,
@@ -261,7 +262,7 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
                   Flexible(
                     child: TextButton(
                       key: ValueKey('${field.name}_pick'),
-                      onPressed: canPick ? () => _pick(state) : null,
+                      onPressed: open,
                       child: Text(
                         field.multiple
                             ? (files.isEmpty ? 'Select files' : 'Add files')
@@ -291,6 +292,11 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
               ),
             ],
           ),
+        );
+        return fieldActivation(
+          open: open,
+          focusNode: state.effectiveFocusNode,
+          child: input,
         );
       },
     );
