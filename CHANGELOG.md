@@ -1,3 +1,16 @@
+## 0.2.3
+
+* Submit the form through its existing validation and `onSubmit` callback when
+  the user submits the last eligible keyboard field or confirms its picker or
+  selector. Cancellation and programmatic updates leave the form open.
+
+## 0.2.2
+
+* Advance focus in declared field order when the user submits a keyboard field.
+  Skip hidden, disabled, and read-only fields, and open the next field's picker,
+  selector, dropdown, or calculator when applicable.
+* Clear field focus when the user taps outside the generated form.
+
 ## 0.2.1
 
 * **Breaking:** Pass the model's `InputEntity` to input field factories in place

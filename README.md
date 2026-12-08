@@ -570,6 +570,28 @@ later enabled mount.
 
 See `lib/example/example_form_widget.dart` for a form with a sample text value.
 
+#### Keyboard navigation and picker confirmation
+
+Generated forms advance focus in `fields()` order when the user submits a text
+or numeric field from the keyboard. Within a row, focus follows the order of its
+entries. Hidden, disabled, and read-only fields are skipped. If the next field
+opens a date, date-time, date-range, or option picker, a dropdown, a searchable
+selector, a file or image picker, or a currency calculator, the form opens it
+automatically. Tab moves focus without opening these controls, and tapping
+outside the form clears field focus.
+
+Single-line fields show **Next** when another eligible field follows and
+**Done** at the end. Explicit `textInputAction` settings are preserved, and
+multiline fields keep their newline behavior by default.
+
+When you supply `onSubmit`, submitting the final eligible keyboard field or
+confirming the final picker or selector runs the same validation and submission
+flow as the Submit button. This also works when the user opens the final picker
+directly. Cancelling a picker, clearing a selection with an inline control, or
+updating a value programmatically leaves the form open. If confirming a choice
+reveals another eligible field, the form stays open for that field. Without
+`onSubmit`, the final keyboard action simply clears focus.
+
 #### Submission and callbacks
 
 Supply `onSubmit` to generate a submit button. It receives an unmodifiable map
@@ -591,7 +613,7 @@ Omit `onSubmit` to omit the button. An external action can give the widget a
 `formWidgetKey.currentState!.saveAndValidate()`. Its state also exposes `errors`
 and `isSubmitting`. The widget reuses `form.formKey` when supplied, otherwise it
 manages an internal key. Setting `enabled: false` disables controls and
-submission. Autovalidation defaults to `AutovalidateMode.onUserInteraction`.
+submission. Autovalidation defaults to `AutovalidateMode.disabled`.
 
 #### Image fields
 
