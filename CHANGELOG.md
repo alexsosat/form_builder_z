@@ -1,3 +1,11 @@
+## 0.2.4
+
+* Export `ItemProps` from `package:form_builder_z/form_builder_z.dart` so callers
+  can configure SelectorPlus items through the form builder package import.
+* Document keyboard navigation and automatic submission after confirming the
+  final picker or selector. Correct the documented autovalidation default to
+  `AutovalidateMode.disabled`.
+
 ## 0.2.3
 
 * Submit the form through its existing validation and `onSubmit` callback when
