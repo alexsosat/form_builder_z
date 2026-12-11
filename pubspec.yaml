@@ -1,6 +1,6 @@
 name: form_builder_z
 description: "Build Flutter forms with typed models, declarative fields, localized validation, and file, image, and searchable selection inputs."
-version: 0.2.3
+version: 0.2.4
 homepage: https://github.com/alexsosat
 repository: https://github.com/alexsosat/form_builder_z
 issue_tracker: https://github.com/alexsosat/form_builder_z/issues

@@ -16,6 +16,7 @@ export 'package:selector_plus/selector_plus.dart'
         DropdownSuffixProps,
         ItemsLoadMode,
         PinnedItemsProps,
+        ItemProps,
         PopupProps,
         PopupPropsMultiSelection,
         SelectorPlusCompareFn,
