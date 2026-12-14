@@ -179,10 +179,12 @@ sealed class Field<T> {
     keyboardType: keyboardType,
   );
 
+  /// Builds a checkbox tile with an optional subtitle below its title.
   static Field<bool> checkbox(
     InputEntity<bool?> entity, {
     LabelProps? label,
     Widget? title,
+    Widget? subtitle,
     InputDecoration decoration = const InputDecoration(),
     bool enabled = true,
     bool hidden = false,
@@ -193,6 +195,7 @@ sealed class Field<T> {
     entity: entity,
     label: label,
     title: _toggleTitle(title, label, entity.field),
+    subtitle: subtitle,
     decoration: decoration,
     enabled: enabled,
     hidden: hidden,
@@ -1517,6 +1520,7 @@ class _CheckboxField extends _InputField<bool> {
   const _CheckboxField({
     required super.entity,
     required this.title,
+    this.subtitle,
     super.label,
     super.decoration,
     super.enabled,
@@ -1527,6 +1531,7 @@ class _CheckboxField extends _InputField<bool> {
   });
 
   final Widget title;
+  final Widget? subtitle;
 
   @override
   Widget _buildControl(
@@ -1540,6 +1545,7 @@ class _CheckboxField extends _InputField<bool> {
     key: ValueKey(entity.field),
     name: entity.field,
     title: title,
+    subtitle: subtitle,
     initialValue: inputFor(form).value ?? false,
     validator: validator ?? (value) => validateValue(form, value),
     onChanged: onChanged,
