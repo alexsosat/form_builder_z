@@ -1,3 +1,8 @@
+## 0.2.5
+
+* Add an optional `subtitle` widget to `Field.checkbox()`, displayed below the
+  checkbox title.
+
 ## 0.2.4
 
 * Export `ItemProps` from `package:form_builder_z/form_builder_z.dart` so callers
