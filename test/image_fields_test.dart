@@ -123,6 +123,41 @@ void main() {
     },
   );
 
+  test('XFile size ranges enforce optional exclusive bounds', () async {
+    const range = XFileSizeValidator.range(
+      minSize: 10,
+      maxSize: 20,
+      errorText: 'Outside range',
+    );
+    for (final size in [9, 10, 15, 20, 21]) {
+      final file = _photo('range.png', length: size);
+      expect(
+        await range.validateAsync(file),
+        size == 15 ? isNull : 'Outside range',
+        reason: '$size bytes',
+      );
+    }
+
+    const minOnly = XFileSizeValidator.range(minSize: 10);
+    const maxOnly = XFileSizeValidator.range(maxSize: 20);
+    const required = XFileSizeValidator.range(checkNullOrEmpty: true);
+    const unbounded = XFileSizeValidator.range();
+    final file = _photo('range.png', length: 15);
+    expect(await minOnly.validateAsync(file), isNull);
+    expect(await maxOnly.validateAsync(file), isNull);
+    expect(
+      await minOnly.validateAsync(_photo('range.png', length: 10)),
+      'File size must be greater than 10 B.',
+    );
+    expect(
+      await maxOnly.validateAsync(_photo('range.png', length: 20)),
+      isNotNull,
+    );
+    expect(range.validate(null), isNull);
+    expect(required.validate(null), isNotNull);
+    expect(unbounded.validate(XFile('unread.png')), isNull);
+  });
+
   testWidgets(
     'model XFile validator blocks submission without a picker limit',
     (tester) async {

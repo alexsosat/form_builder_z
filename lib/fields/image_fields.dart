@@ -325,7 +325,8 @@ class _ImageFieldControlState extends State<_ImageFieldControl> {
                 field
                     .inputFor(widget.form)
                     .validators
-                    .any((validator) => validator is PickedFileSizeValidator),
+                    .whereType<PickedFileSizeValidator>()
+                    .any((validator) => validator.hasSizeBounds),
             isCurrent: (file) =>
                 mounted && !widget.field.hidden && identical(file, state.value),
           );
@@ -591,7 +592,8 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
                 field
                     .inputFor(widget.form)
                     .validators
-                    .any((validator) => validator is PickedFileSizeValidator),
+                    .whereType<PickedFileSizeValidator>()
+                    .any((validator) => validator.hasSizeBounds),
             isCurrent: (file) =>
                 mounted &&
                 !widget.field.hidden &&

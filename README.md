@@ -707,7 +707,18 @@ final attachments = PlatformFileListInput.pure(
 );
 ```
 
-Limits are inclusive and measured in bytes. Empty inputs pass by default. Add
+The positional constructors use inclusive maximums measured in bytes.
+For a single file, use `XFileSizeValidator.range` or
+`PlatformFileSizeValidator.range` to set either or both exclusive bounds.
+
+```dart
+const validator = PlatformFileSizeValidator.range(
+  minSize: 0,
+  maxSize: 10 * 1024 * 1024,
+);
+```
+
+This accepts nonempty files smaller than 10 MiB. Empty inputs pass by default. Add
 `RequiredValidator` when selection is mandatory. Generated fields resolve file
 sizes and block submission while a size check is pending. Use
 `await validator.validateAsync(value)` for standalone asynchronous checks.

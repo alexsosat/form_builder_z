@@ -1,3 +1,4 @@
+import 'package:form_builder_z/form_builder_z.dart';
 import 'package:form_builder_z/models/form_entity.dart';
 import 'package:form_builder_z/models/input_entity.dart';
 import 'package:form_builder_z/validators/src/collection/max_length_validator.dart';
@@ -16,9 +17,20 @@ class ExampleForm extends FormEntity {
                const RequiredValidator(),
                MaxLengthValidator(maxLength),
              ],
-           );
+           ),
+       fileInput = const InputEntity<XFile>.pure(
+         field: 'file',
+         validators: [
+           RequiredValidator(),
+           XFileSizeValidator(
+             1024 * 1024, // 1MB
+           ),
+         ],
+       );
 
   InputEntity<String> stringInput;
+
+  InputEntity<XFile>? fileInput;
 
   @override
   List<InputEntity> get inputs => [stringInput];

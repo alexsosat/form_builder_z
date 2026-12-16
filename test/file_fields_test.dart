@@ -198,6 +198,43 @@ void main() {
     },
   );
 
+  test('PlatformFile size ranges enforce optional exclusive bounds', () async {
+    const range = PlatformFileSizeValidator.range(
+      minSize: 10,
+      maxSize: 20,
+      errorText: 'Outside range',
+    );
+    for (final size in [9, 10, 15, 20, 21]) {
+      final file = _File('range.txt', size: size);
+      expect(
+        await range.validateAsync(file),
+        size == 15 ? isNull : 'Outside range',
+        reason: '$size bytes',
+      );
+    }
+
+    const minOnly = PlatformFileSizeValidator.range(minSize: 10);
+    const maxOnly = PlatformFileSizeValidator.range(maxSize: 20);
+    const required = PlatformFileSizeValidator.range(checkNullOrEmpty: true);
+    const unbounded = PlatformFileSizeValidator.range();
+    final file = _File('range.txt', size: 15);
+    expect(await minOnly.validateAsync(file), isNull);
+    expect(await maxOnly.validateAsync(file), isNull);
+    expect(
+      await minOnly.validateAsync(_File('range.txt', size: 10)),
+      'File size must be greater than 10 B.',
+    );
+    expect(
+      await maxOnly.validateAsync(_File('range.txt', size: 20)),
+      isNotNull,
+    );
+    expect(range.validate(null), isNull);
+    expect(required.validate(null), isNotNull);
+    final unknown = _File('unbounded.txt');
+    expect(await unbounded.validateAsync(unknown), isNull);
+    expect(unknown.lengthCalls, 0);
+  });
+
   testWidgets(
     'model PlatformFile validator refreshes after a pending size lookup',
     (tester) async {
@@ -244,6 +281,68 @@ void main() {
       final file = _File('report.pdf');
       expect(first.dirty(value: file).validators, same(first.validators));
       expect(second.dirty(value: [file]).validators, same(second.validators));
+      expect(() => Field.file(document, maxSize: 0), throwsArgumentError);
+      expect(() => Field.files(attachments, maxFiles: 0), throwsArgumentError);
+      expect(
+        () => Field.file(document, type: FileType.custom),
+        throwsArgumentError,
+      );
+      expect(
+        () => Field.files(attachments, allowedExtensions: ['pdf']),
+        throwsArgumentError,
+      );
+    },
+  );
+
+  testWidgets(
+    'model PlatformFile size range blocks submission after a pending lookup',
+    (tester) async {
+      final length = Completer<int?>();
+      final file = _File('attachment.txt', readLength: length.future);
+      final input = PlatformFileInput.pure(
+        field: 'attachments',
+        value: file,
+        validators: const [
+          PlatformFileSizeValidator.range(minSize: 10, errorText: 'Too small'),
+        ],
+      );
+      final form = FormattedForm([input]);
+      final key = GlobalKey<FormWidgetState>();
+      await tester.pumpWidget(
+        host(
+          TestFormWidget(
+            key: key,
+            form: form,
+            declarations: [Field.file(input)],
+          ),
+        ),
+      );
+      expect(key.currentState!.saveAndValidate(), isFalse);
+      expect(key.currentState!.errors, {'attachments': 'Checking file size…'});
+      await tester.pumpAndSettle();
+      length.complete(10);
+      await tester.pumpAndSettle();
+      expect(key.currentState!.errors, {'attachments': 'Too small'});
+      expect(key.currentState!.saveAndValidate(), isFalse);
+      expect(file.lengthCalls, 1);
+      await tester.pumpAndSettle();
+    },
+  );
+
+  test(
+    'inputs preserve validators and options are validated at declaration',
+    () {
+      const first = PlatformFileInput.pure(
+        field: 'document',
+        validators: [RequiredValidator()],
+      );
+      const second = PlatformFileInput.pure(
+        field: 'attachments',
+        validators: [RequiredValidator()],
+      );
+      final file = _File('report.pdf');
+      expect(first.dirty(value: file).validators, same(first.validators));
+      expect(second.dirty(value: file).validators, same(second.validators));
       expect(() => Field.file(document, maxSize: 0), throwsArgumentError);
       expect(() => Field.files(attachments, maxFiles: 0), throwsArgumentError);
       expect(

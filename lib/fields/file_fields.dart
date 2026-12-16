@@ -216,7 +216,8 @@ class _FileFieldControlState<T> extends State<_FileFieldControl<T>> {
                 field
                     .inputFor(widget.form)
                     .validators
-                    .any((validator) => validator is PickedFileSizeValidator),
+                    .whereType<PickedFileSizeValidator>()
+                    .any((validator) => validator.hasSizeBounds),
             isCurrent: (value) =>
                 mounted &&
                 !widget.field.hidden &&

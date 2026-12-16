@@ -472,7 +472,8 @@ class FormWidgetState extends State<FormWidget> {
 
     final input = last.inputFor(widget.form);
     final sizeValidators = input.validators
-        .whereType<PickedFileSizeValidator>();
+        .whereType<PickedFileSizeValidator>()
+        .where((validator) => validator.hasSizeBounds);
     if (sizeValidators.isNotEmpty) {
       // Finish the selected file checks before running synchronous form validation.
       final submissionRevision = _submissionRevision;

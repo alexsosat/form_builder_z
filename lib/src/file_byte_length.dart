@@ -40,15 +40,25 @@ class FileByteLength {
 
 String? fileByteSizeError(
   Iterable<Object> files,
-  int maxSize,
-  String? errorText,
-) {
+  int? maxSize,
+  String? errorText, {
+  int? minSize,
+  bool exclusiveMax = false,
+}) {
+  if (minSize == null && maxSize == null) return null;
   for (final file in files) {
     final length = fileByteLength(file);
     if (!length.complete) return 'Checking file size…';
     final bytes = length.bytes;
     if (bytes == null) return 'Unable to determine file size';
-    if (bytes > maxSize) return formatFileSizeError(bytes, maxSize, errorText);
+    if (minSize != null && bytes <= minSize) {
+      return errorText ??
+          'File size must be greater than ${_formatBytes(minSize)}.';
+    }
+    if (maxSize != null &&
+        (bytes > maxSize || exclusiveMax && bytes == maxSize)) {
+      return formatFileSizeError(bytes, maxSize, errorText);
+    }
   }
   return null;
 }
