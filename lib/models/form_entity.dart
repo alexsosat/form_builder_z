@@ -36,6 +36,11 @@ abstract class FormEntity with FormzMixin {
     }
   }
 
+  /// Sets an error on the input's registered field, if it is mounted.
+  void invalidate(InputEntity input, String errorText) {
+    formKey?.currentState?.fields[input.field]?.invalidate(errorText);
+  }
+
   /// Validates the form
   ///
   /// returns true if the form is valid.

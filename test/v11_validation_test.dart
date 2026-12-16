@@ -10,6 +10,58 @@ const _nameInput = InputEntity<String>.pure(field: 'name', value: 'Valid');
 FormattedForm validForm() => FormattedForm([_nameInput]);
 
 void main() {
+  testWidgets('declarative errors update without blocking submission', (
+    tester,
+  ) async {
+    const customInput = InputEntity<String>.pure(field: 'custom');
+    final form = FormattedForm([_nameInput, customInput]);
+    final key = GlobalKey<FormWidgetState>();
+    Widget view(String? errorText) => host(
+      TestFormWidget(
+        key: key,
+        form: form,
+        declarations: [
+          Field.text(
+            _nameInput,
+            errorText: errorText,
+            decoration: const InputDecoration(
+              errorStyle: TextStyle(color: Colors.orange),
+              errorMaxLines: 2,
+            ),
+          ),
+          Field.custom(
+            customInput,
+            errorText: errorText,
+            builder: (_, _) => const SizedBox(height: 24),
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(view('First message'));
+    expect(find.text('First message'), findsNWidgets(2));
+    final messages = tester.widgetList<Text>(find.text('First message'));
+    expect(
+      messages,
+      contains(
+        isA<Text>()
+            .having((text) => text.style?.color, 'color', Colors.orange)
+            .having((text) => text.maxLines, 'maxLines', 2),
+      ),
+    );
+    expect(key.currentState!.saveAndValidate(), isTrue);
+    expect(key.currentState!.errors, isEmpty);
+    await tester.pumpWidget(view('Updated message'));
+    expect(find.text('First message'), findsNothing);
+    expect(find.text('Updated message'), findsNWidgets(2));
+    await tester.pumpWidget(view(null));
+    expect(find.text('Updated message'), findsNothing);
+  });
+
+  test('invalidating an unmounted form is a no-op', () {
+    validForm().invalidate(_nameInput, 'Unregistered error');
+  });
+
   testWidgets(
     'invalidate errors survive validation and reach failure callbacks',
     (tester) async {
@@ -27,8 +79,14 @@ void main() {
         ),
       );
       final field = form.formKey!.currentState!.fields['name']!;
-      field.invalidate('Name already exists', shouldFocus: false);
+      form.invalidate(
+        const InputEntity<String>.pure(field: 'missing'),
+        'Ignored',
+      );
+      form.invalidate(_nameInput, 'Name already exists');
       await tester.pump();
+      expect(find.text('Name already exists'), findsOneWidget);
+      expect(find.text('Ignored'), findsNothing);
       expect(field.validate(focusOnInvalid: false), isFalse);
       expect(key.currentState!.errors, {'name': 'Name already exists'});
       expect(key.currentState!.saveAndValidate(), isFalse);

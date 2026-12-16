@@ -5,6 +5,7 @@ class _FileField<T> extends _InputField<T> {
     required super.entity,
     super.label,
     super.decoration,
+    super.errorText,
     super.enabled,
     super.hidden,
     super.readOnly,
