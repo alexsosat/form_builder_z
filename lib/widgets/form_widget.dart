@@ -360,8 +360,18 @@ class FormWidgetState extends State<FormWidget> {
     return valid;
   }
 
-  Future<void> _submit() async {
-    if (_isSubmitting || !widget.enabled || widget.onSubmit == null) return;
+  /// Saves and validates the mounted form, then awaits [FormWidget.onSubmit]
+  /// if validation succeeds. Reports callback errors through Flutter.
+  ///
+  /// Returns immediately if the form is unmounted, disabled, already
+  /// submitting, or has no submission callback.
+  Future<void> submit() async {
+    if (!mounted ||
+        _isSubmitting ||
+        !widget.enabled ||
+        widget.onSubmit == null) {
+      return;
+    }
     if (!saveAndValidate()) return;
     final submissionRevision = ++_submissionRevision;
     final form = widget.form;
@@ -441,7 +451,7 @@ class FormWidgetState extends State<FormWidget> {
     final next = _nextField(name);
     if (next == null) {
       source.effectiveFocusNode.unfocus();
-      unawaited(_submit());
+      unawaited(submit());
       return;
     }
     final target = fields?[next.name];
@@ -488,7 +498,7 @@ class FormWidgetState extends State<FormWidget> {
         return;
       }
     }
-    await _submit();
+    await submit();
   }
 
   void _unfocusFields() {
@@ -613,7 +623,7 @@ class FormWidgetState extends State<FormWidget> {
           mainAxisSize: MainAxisSize.min,
           children: _spaced(children, widget.mainAxisSpacing),
         );
-    final submit = widget.enabled && !_isSubmitting ? _submit : null;
+    final submitAction = widget.enabled && !_isSubmitting ? submit : null;
     final form = KeyedSubtree(
       key: ObjectKey(widget.form),
       child: FormBuilder(
@@ -645,11 +655,11 @@ class FormWidgetState extends State<FormWidget> {
                 if (widget.onSubmit != null)
                   widget.submitButtonBuilder?.call(
                         context,
-                        submit,
+                        submitAction,
                         _isSubmitting,
                       ) ??
                       ElevatedButton(
-                        onPressed: submit,
+                        onPressed: submitAction,
                         child: _isSubmitting
                             ? const SizedBox(
                                 width: 20,

@@ -403,6 +403,47 @@ void main() {
     expect(key.currentState!.isSubmitting, isFalse);
   });
 
+  testWidgets('programmatic submission validates and awaits the callback', (
+    tester,
+  ) async {
+    final key = GlobalKey<FormWidgetState>();
+    final pending = Completer<void>();
+    final failures = <Map<String, String>>[];
+    final submissions = <Map<String, dynamic>>[];
+    await tester.pumpWidget(
+      host(
+        ExampleFormWidget(
+          key: key,
+          form: ExampleForm(),
+          useDummyValues: false,
+          onFailure: failures.add,
+          onSubmit: (values) {
+            submissions.add(values);
+            return pending.future;
+          },
+          submitButtonBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
+      ),
+    );
+
+    await key.currentState!.submit();
+    expect(failures.single, contains('text'));
+    expect(submissions, isEmpty);
+
+    await enter(tester, 'text', 'Valid');
+    var completed = false;
+    final submission = key.currentState!.submit().then((_) => completed = true);
+    await key.currentState!.submit();
+    expect(completed, isFalse);
+    expect(key.currentState!.isSubmitting, isTrue);
+    expect(submissions.single, {'text': 'Valid'});
+
+    pending.complete();
+    await submission;
+    expect(completed, isTrue);
+    expect(key.currentState!.isSubmitting, isFalse);
+  });
+
   testWidgets('submission failure reports error and restores button', (
     tester,
   ) async {

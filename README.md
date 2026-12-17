@@ -608,10 +608,34 @@ callback (`ValueChanged<T?>?`) that runs after saving and before the form-level
 model's last accepted value, and any sibling model updates saved inside either
 callback synchronize to the mounted controls automatically.
 
-Omit `onSubmit` to omit the button. An external action can give the widget a
-`GlobalKey<FormWidgetState>` and call
-`formWidgetKey.currentState!.saveAndValidate()`. Its state also exposes `errors`
-and `isSubmitting`. The widget reuses `form.formKey` when supplied, otherwise it
+To submit from an external action, keep a `GlobalKey<FormWidgetState>` on the
+parent's state and pass it to the generated form widget. Call `submit()` on the
+mounted state to run the same validation and callbacks as the built-in button.
+
+```dart
+// Declare this on the parent State.
+final formWidgetKey = GlobalKey<FormWidgetState>();
+
+// Pass the key and submission callback when building the form.
+MyFormWidget(
+  key: formWidgetKey,
+  form: form,
+  onSubmit: saveValues,
+  submitButtonBuilder: (_, _, _) => const SizedBox.shrink(),
+);
+
+// Call this from an external action.
+Future<void> submitForm() async {
+  await formWidgetKey.currentState?.submit();
+}
+```
+
+Omit the example's `submitButtonBuilder` to display the built-in button too.
+Submission is skipped when the form is disabled, already submitting, or has no
+`onSubmit` callback. To validate separately, call `saveAndValidate()`. The state
+also exposes `errors` and `isSubmitting`.
+
+The widget reuses `form.formKey` when supplied, otherwise it
 manages an internal key. Setting `enabled: false` disables controls and
 submission. Autovalidation defaults to `AutovalidateMode.disabled`.
 
