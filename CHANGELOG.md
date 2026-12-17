@@ -1,3 +1,14 @@
+## 0.2.6
+
+* Expose `FormWidgetState.submit()` so external actions can trigger form
+  validation and `onSubmit` through a `GlobalKey<FormWidgetState>`.
+* Add an optional `errorText` parameter to input `Field` factories for
+  declarative error messages that do not block submission, and add
+  `FormEntity.invalidate()` to set validation errors on mounted fields.
+* Add `XFileSizeValidator.range()` and `PlatformFileSizeValidator.range()`
+  constructors for single-file byte size validation with optional exclusive
+  `minSize` and `maxSize` bounds.
+
 ## 0.2.5
 
 * Add an optional `subtitle` widget to `Field.checkbox()`, displayed below the
