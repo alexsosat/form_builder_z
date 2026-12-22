@@ -291,6 +291,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "نرخ دەبێت UUID-ێکی دروست بێت.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Divê nirx bi hev re li hev bikin.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Nirxî divê yekem hejmarê VIN derbasdar be.",
     ),

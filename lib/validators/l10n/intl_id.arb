@@ -3,6 +3,7 @@
   "creditCardErrorText": "Nomor kartu kredit tidak valid.",
   "dateStringErrorText": "Tanggal tidak valid.",
   "emailErrorText": "Alamat email tidak valid.",
+  "valuesMustMatchErrorText": "Nilai harus cocok.",
   "equalErrorText": "Nilai bidang ini harus sama dengan {value}.",
   "equalLengthErrorText": "Nilai harus memiliki panjang yang sama dengan {length}.",
   "integerErrorText": "Nilai harus berupa bilangan bulat.",

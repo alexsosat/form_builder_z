@@ -3,6 +3,7 @@
   "creditCardErrorText": "Šis lauks prasa derīgu kredītkartes numuru.",
   "dateStringErrorText": "Šis lauks prasa derīgu datuma virkni.",
   "emailErrorText": "Šis lauks prasa derīgu e-pasta adresi.",
+  "valuesMustMatchErrorText": "Vērtībām ir jāsakrīt.",
   "equalErrorText": "Šī lauka vērtībai jābūt vienādai ar {value}.",
   "equalLengthErrorText": "Vērtībai jābūt garumā, kas vienāds ar {length}.",
   "integerErrorText": "Šis lauks prasa derīgu veselu skaitli.",

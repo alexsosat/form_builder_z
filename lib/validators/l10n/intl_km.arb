@@ -3,6 +3,7 @@
   "creditCardErrorText": "ទិន្នន័យនេះត្រូវតែជាលេខកាតឥណទានតែប៉ុណ្ណោះ។",
   "dateStringErrorText": "ទិន្នន័យ​នេះ​ត្រូវ​តែ​ជា​កាលបរិច្ឆេទតែប៉ុណ្ណោះ។",
   "emailErrorText": "ទិន្នន័យ​នេះ​ត្រូវ​តែ​ជាអ៊ីមែលតែប៉ុណ្ណោះ។",
+  "valuesMustMatchErrorText": "តម្លៃត្រូវតែដូចគ្នា។",
   "equalErrorText": "ទិន្នន័យនេះត្រូវតែស្មើនឹង {value} តែប៉ុណ្ណោះ។",
   "equalLengthErrorText": "ប្រវែងតួអក្សរទិន្នន័យត្រូវតែស្មើនឹង {length}។",
   "integerErrorText": "ទិន្នន័យនេះត្រូវតែជាលេខតែប៉ុណ្ណោះ។",

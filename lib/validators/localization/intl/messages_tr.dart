@@ -288,6 +288,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Bu alan geçerli bir UUID gerektirir.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Değerler eşleşmelidir.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Değer geçerli bir VIN numarası olmalıdır.",
     ),

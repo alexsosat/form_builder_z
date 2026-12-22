@@ -293,6 +293,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Sehemu hii inahitaji UUID halali.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Thamani lazima zilingane.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Thamani lazima iwe VIN halali.",
     ),

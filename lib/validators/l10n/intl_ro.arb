@@ -3,6 +3,7 @@
   "creditCardErrorText": "Acest câmp necesită un număr valid de card de credit.",
   "dateStringErrorText": "Acest câmp necesită un șir de date valid.",
   "emailErrorText": "Acest câmp necesită o adresă de e-mail validă.",
+  "valuesMustMatchErrorText": "Valorile trebuie să coincidă.",
   "equalErrorText": "Valoarea câmpului trebuie să fie egală cu {value}.",
   "equalLengthErrorText": "Valoarea trebuie să aibă o lungime egală cu {length}.",
   "integerErrorText": "Acest câmp necesită un număr întreg valid.",

@@ -299,6 +299,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "இந்த உள்ளீட்டுக்கு சரியான UUID தேவை.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "மதிப்புகள் பொருந்த வேண்டும்.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "மதிப்பு ஒரு செல்லுபடியான வாகன அடையாள எணாக (VIN) இருக்க வேண்டும்.",
     ),

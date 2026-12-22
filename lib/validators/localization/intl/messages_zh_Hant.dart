@@ -190,6 +190,7 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("用戶名不能包含底線。"),
     "usernameErrorText": MessageLookupByLibrary.simpleMessage("值必須是有效的用戶名。"),
     "uuidErrorText": MessageLookupByLibrary.simpleMessage("此欄位需要有效的 UUID。"),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage("值必須一致。"),
     "vinErrorText": MessageLookupByLibrary.simpleMessage("值必須是一個有效的車輛識別號。"),
     "zipCodeErrorText": MessageLookupByLibrary.simpleMessage("值必須是有效的郵政編碼。"),
   };

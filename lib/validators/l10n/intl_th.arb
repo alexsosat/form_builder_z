@@ -3,6 +3,7 @@
   "creditCardErrorText": "ข้อมูลนี้ต้องเป็นเลขบัตรเครดิตเท่านั้น",
   "dateStringErrorText": "ข้อมูลนี้ต้องเป็นวันที่เท่านั้น",
   "emailErrorText": "กรุณาระบุ email ของคุณ",
+  "valuesMustMatchErrorText": "ค่าต้องตรงกัน",
   "equalErrorText": "ข้อมูลนี้ต้องเท่ากับ {value} เท่านั้น",
   "equalLengthErrorText": "ความยาวตัวอักษาต้องมีจำนวนเท่ากับ {length}",
   "integerErrorText": "ข้อมูลนี้ต้องเป็นตัวเลขเท่านั้น",

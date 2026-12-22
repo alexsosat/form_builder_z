@@ -3,6 +3,7 @@
   "creditCardErrorText": "Sellele väljale tuleb sisestada korrektne krediitkaardi number.",
   "dateStringErrorText": "Sellele väljale tuleb sisestada korrektne kuupäev.",
   "emailErrorText": "See väli nõuab kehtivat e-posti aadressi.",
+  "valuesMustMatchErrorText": "Väärtused peavad kattuma.",
   "equalErrorText": "See väärtus peab olema {value}.",
   "equalLengthErrorText": "Väärtuse pikkus peab olema võrdne {length}.",
   "integerErrorText": "Sisend peab olema täisarv.",

@@ -3,6 +3,7 @@
   "creditCardErrorText": "Bu alan geçerli bir kredi kartı numarası gerektirir.",
   "dateStringErrorText": "Bu alan geçerli bir tarih gerektirir.",
   "emailErrorText": "Bu alan geçerli bir e-posta adresi gerektirir.",
+  "valuesMustMatchErrorText": "Değerler eşleşmelidir.",
   "equalErrorText": "Bu alanın değeri, {value} değerine eşit olmalıdır.",
   "equalLengthErrorText": "Değerin uzunluğu {length} değerine eşit olmalıdır.",
   "integerErrorText": "Bu alan geçerli bir tamsayı gerektirir.",

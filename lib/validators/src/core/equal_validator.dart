@@ -26,7 +26,7 @@ class EqualValidator<T> extends TranslatedValidator<T> {
 
   @override
   String get translatedErrorText =>
-      FormBuilderZLocalizations.current.equalErrorText(value.toString());
+      FormBuilderZLocalizations.current.valuesMustMatchErrorText;
 
   @override
   String? validateValue(T valueCandidate) {

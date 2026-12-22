@@ -287,6 +287,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Unesite validan UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Vrijednosti se moraju podudarati.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Vrijednost mora biti ispravan VIN.",
     ),

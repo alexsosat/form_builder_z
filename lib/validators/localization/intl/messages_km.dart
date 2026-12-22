@@ -295,6 +295,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "ទិន្នន័យនេះត្រូវតែជា UUID តែប៉ុណ្ណោះ។",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "តម្លៃត្រូវតែដូចគ្នា។",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "តម្លៃត្រូវតែជាលេខ VIN ដែលត្រឹមត្រូវ។",
     ),

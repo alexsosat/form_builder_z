@@ -3,7 +3,10 @@ import 'dart:typed_data';
 import 'package:form_builder_z/form_builder_z.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_z/example/example_form.dart';
+
+import 'formatted_fields_test.dart' show FormattedForm;
 
 void main() {
   setUpAll(() => FormBuilderZLocalizations.load(const Locale('en')));
@@ -33,6 +36,132 @@ void main() {
     expect(form.stringInput, same(input));
     expect(form.validate(), isTrue);
     expect(form.saveAndValidate({'custom': 'longer than eight'}), isTrue);
+  });
+
+  test('saveAndValidate requires a mounted form or explicit values', () {
+    expect(() => ExampleForm().saveAndValidate(), throwsException);
+    expect(
+      () =>
+          ExampleForm(formKey: GlobalKey<FormBuilderState>()).saveAndValidate(),
+      throwsException,
+    );
+  });
+
+  for (final widgetValid in [true, false]) {
+    for (final modelValid in [true, false]) {
+      testWidgets('manual validation: widget=$widgetValid model=$modelValid', (
+        tester,
+      ) async {
+        final form = FormattedForm([
+          InputEntity<String>.pure(
+            field: 'name',
+            validators: [
+              EqualValidator(
+                modelValid ? 'Ada' : 'Other',
+                errorText: 'Model error',
+              ),
+            ],
+          ),
+        ]);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: FormBuilder(
+                key: form.formKey,
+                child: FormBuilderTextField(
+                  name: 'name',
+                  initialValue: 'Ada',
+                  validator: (_) => widgetValid ? null : 'Widget error',
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(form.saveAndValidate(), widgetValid && modelValid);
+        expect(form.isValid, modelValid);
+        expect(form.values, {'name': 'Ada'});
+        final field = form.formKey!.currentState!.fields['name']!;
+        expect(
+          field.errorText,
+          widgetValid ? (modelValid ? null : 'Model error') : 'Widget error',
+        );
+        await tester.pump();
+      });
+    }
+  }
+
+  testWidgets('manual validation clears corrected dependent errors only', (
+    tester,
+  ) async {
+    final form = _ConfirmationForm();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FormBuilder(
+            key: form.formKey,
+            child: Column(
+              children: [
+                FormBuilderTextField(name: 'source', initialValue: 'one'),
+                FormBuilderTextField(name: 'confirmation', initialValue: 'two'),
+                FormBuilderTextField(name: 'name', initialValue: 'Ada'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final fields = form.formKey!.currentState!.fields;
+    expect(form.saveAndValidate(), isFalse);
+    expect(fields['confirmation']!.errorText, 'Values must match');
+    fields['name']!.invalidate('Name already exists', shouldFocus: false);
+    fields['source']!.didChange('two');
+    expect(form.saveAndValidate(), isFalse);
+    expect(fields['confirmation']!.errorText, isNull);
+    expect(fields['name']!.errorText, 'Name already exists');
+    fields['name']!.didChange('Grace');
+    expect(form.saveAndValidate(), isTrue);
+    await tester.pump();
+
+    fields['source']!.didChange('three');
+    expect(form.saveAndValidate(), isFalse);
+    fields['confirmation']!.invalidate('Server error', shouldFocus: false);
+    fields['source']!.didChange('two');
+    expect(form.saveAndValidate(), isFalse);
+    expect(fields['confirmation']!.errorText, 'Server error');
+    fields['confirmation']!.didChange('two');
+    expect(form.saveAndValidate(), isTrue);
+    await tester.pump();
+  });
+
+  testWidgets('explicit external invalidation owns matching error text', (
+    tester,
+  ) async {
+    final form = _ConfirmationForm();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FormBuilder(
+            key: form.formKey,
+            child: Column(
+              children: [
+                FormBuilderTextField(name: 'source', initialValue: 'one'),
+                FormBuilderTextField(name: 'confirmation', initialValue: 'two'),
+                FormBuilderTextField(name: 'name', initialValue: 'Ada'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final fields = form.formKey!.currentState!.fields;
+    expect(form.saveAndValidate(), isFalse);
+    form.invalidate(form.confirmation, 'Values must match');
+    fields['source']!.didChange('two');
+    expect(form.saveAndValidate(), isFalse);
+    expect(fields['confirmation']!.errorText, 'Values must match');
+    fields['confirmation']!.didChange('two');
+    expect(form.saveAndValidate(), isTrue);
+    await tester.pump();
   });
 
   test(
@@ -103,6 +232,31 @@ void main() {
     expect(number.dirty(value: 1).validators, same(number.validators));
     expect(date.dirty(value: DateTime(2026)).validators, same(date.validators));
   });
+}
+
+class _ConfirmationForm extends FormEntity {
+  _ConfirmationForm() : super(formKey: GlobalKey<FormBuilderState>());
+
+  InputEntity<String> source = const InputEntity.pure(field: 'source');
+  InputEntity<String> confirmation = const InputEntity.pure(
+    field: 'confirmation',
+  );
+  InputEntity<String> name = const InputEntity.pure(field: 'name');
+
+  @override
+  List<InputEntity> get inputs => [source, confirmation, name];
+
+  @override
+  void save(Map<String, dynamic> fields) {
+    source = source.dirty(value: fields['source']);
+    confirmation = confirmation.dirty(
+      value: fields['confirmation'],
+      validators: [
+        EqualValidator(source.value!, errorText: 'Values must match'),
+      ],
+    );
+    name = name.dirty(value: fields['name']);
+  }
 }
 
 void checkReplacement<T>(InputEntity<T> input) {

@@ -3,6 +3,7 @@
   "creditCardErrorText": "यो क्षेत्रलाई मान्य क्रेडिट कार्ड नम्बर चाहिन्छ।",
   "dateStringErrorText": "यो क्षेत्रलाई मान्य मिति स्ट्रिंग चाहिन्छ।",
   "emailErrorText": "यो क्षेत्रलाई मान्य इमेल ठेगाना चाहिन्छ।",
+  "valuesMustMatchErrorText": "मानहरू मिल्नुपर्छ।",
   "equalErrorText": "यो क्षेत्रको मान {value} बराबर हुनुपर्छ।",
   "equalLengthErrorText": "मानको लम्बाइ {length} बराबर हुनुपर्छ।",
   "integerErrorText": "यो क्षेत्रलाई मान्य पूर्णांक चाहिन्छ।",

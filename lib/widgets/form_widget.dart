@@ -29,6 +29,7 @@ abstract class FormWidget<T extends FormEntity> extends StatefulWidget {
   const FormWidget({
     super.key,
     required this.form,
+    this.initialValue = const {},
     this.layoutBuilder,
     this.mainAxisSpacing = 16,
     this.crossAxisSpacing = 16,
@@ -47,6 +48,11 @@ abstract class FormWidget<T extends FormEntity> extends StatefulWidget {
        assert(crossAxisSpacing >= 0);
 
   final T form;
+
+  /// Typed values applied through form.save() once per form binding.
+  /// The model's save implementation determines the dirty state of inputs.
+  /// Omitted fields keep their model values. A nonempty map skips dummy values.
+  final Map<String, dynamic> initialValue;
 
   /// Individual fields stack vertically. One-level lists create equal-width rows.
   /// Use Field.widget() to embed non-input content.
@@ -79,7 +85,7 @@ class FormWidgetState extends State<FormWidget> {
   late GlobalKey<FormBuilderState> _formKey;
   late Map<String, dynamic> _lastValues;
   bool _syncing = false;
-  bool _needsDummyInitialization = true;
+  bool _needsInitialization = true;
   bool _isSubmitting = false;
   int _revision = 0;
   int _submissionRevision = 0;
@@ -238,7 +244,7 @@ class FormWidgetState extends State<FormWidget> {
       _fieldKeys.clear();
       _contentKeys.clear();
       _layoutShape = null;
-      _needsDummyInitialization = true;
+      _needsInitialization = true;
       _syncScheduled = false;
       _revision++;
       return;
@@ -524,19 +530,41 @@ class FormWidgetState extends State<FormWidget> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    _readFields();
-    _claim(widget.form);
-    if (_needsDummyInitialization) {
-      final seeded = _dummyValues.apply(
-        widget.form,
+  bool _initializeValues() {
+    final form = widget.form;
+    final initialValue = widget.initialValue;
+    if (initialValue.isEmpty) {
+      return _dummyValues.apply(
+        form,
         _fields,
         isDebugMode: kDebugMode,
         enabled: widget.useDummyValues,
       );
-      _needsDummyInitialization = false;
-      if (seeded) {
+    }
+    final inputs = {for (final input in form.inputs) input.field: input};
+    for (final entry in initialValue.entries) {
+      final input = inputs[entry.key];
+      if (input == null) {
+        throw ArgumentError('Unknown initialValue field: ${entry.key}');
+      }
+      if (!input.acceptsValue(entry.value)) {
+        throw ArgumentError(
+          'Invalid initialValue type for field: ${entry.key}',
+        );
+      }
+    }
+    form.save({...form.values, ...initialValue});
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _readFields();
+    _claim(widget.form);
+    if (_needsInitialization) {
+      final initialized = _initializeValues();
+      _needsInitialization = false;
+      if (initialized) {
         _lastValues = Map.of(widget.form.values);
         _readFields();
       }

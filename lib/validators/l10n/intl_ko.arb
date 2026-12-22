@@ -3,6 +3,7 @@
   "creditCardErrorText": "유효한 카드 번호를 입력해 주세요.",
   "dateStringErrorText": "날짜 형식이 올바르지 않습니다.",
   "emailErrorText": "이메일 주소 형식이 올바르지 않습니다.",
+  "valuesMustMatchErrorText": "값이 일치해야 합니다.",
   "equalErrorText": "이 필드의 값은 반드시 {value}와 같아야 합니다.",
   "equalLengthErrorText": "값은 {length}와 같은 길이를 가져야 합니다.",
   "integerErrorText": "정수만 입력 가능합니다.",

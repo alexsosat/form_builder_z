@@ -1,3 +1,15 @@
+## 0.2.7
+
+* Add `FormWidget.initialValue` to initialize typed model values and generated
+  fields through the existing `save()` method. Apply values once per form
+  binding, preserve omitted model values, and skip debug dummy values when the
+  map is nonempty.
+* Fix `FormEntity.saveAndValidate()` to combine model and widget validation.
+  Clear corrected model validation errors while preserving explicitly
+  invalidated field errors.
+* Use a localized "Values must match" message in `EqualValidator` to avoid
+  exposing comparison values in default validation errors.
+
 ## 0.2.6
 
 * Expose `FormWidgetState.submit()` so external actions can trigger form

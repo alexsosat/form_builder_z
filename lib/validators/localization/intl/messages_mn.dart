@@ -284,6 +284,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "UUID алдаатай байна.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Утгууд таарах ёстой.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Утга нь хүчин төгөлдөр VIN байх ёстой.",
     ),

@@ -3,6 +3,7 @@
   "creditCardErrorText": "Kjo fushë kërkon një numër të vlefshëm për kartën e kreditit.",
   "dateStringErrorText": "Kjo fushë kërkon një datë të vlefshme.",
   "emailErrorText": "Kjo fushë kërkon një adresë e E-mail-i të vlefshme.",
+  "valuesMustMatchErrorText": "Vlerat duhet të përputhen.",
   "equalErrorText": "Kjo vlerë duhet të jetë e barabartë me {value}.",
   "equalLengthErrorText": "Vlera duhet të ketë një gjatësi të barabartë me {length}",
   "integerErrorText": "Kjo fushë kërkon një numër të plotë të vlefshëm.",

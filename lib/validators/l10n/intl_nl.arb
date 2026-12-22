@@ -3,6 +3,7 @@
   "creditCardErrorText": "Een geldig creditcardnummer is vereist.",
   "dateStringErrorText": "Een geldige datum is vereist.",
   "emailErrorText": "Een geldig e-mailadres is vereist.",
+  "valuesMustMatchErrorText": "De waarden moeten overeenkomen.",
   "equalErrorText": "De waarde moet gelijk zijn aan {value}.",
   "equalLengthErrorText": "Waarde moet een lengte hebben die gelijk is aan {length}.",
   "integerErrorText": "Dit veld vereist een geheel getal.",

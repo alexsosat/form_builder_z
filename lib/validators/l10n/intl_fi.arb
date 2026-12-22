@@ -3,6 +3,7 @@
   "creditCardErrorText": "Luottokortin numero on oltava oikeassa muodossa.",
   "dateStringErrorText": "Päivämäärä ei ole oikeassa muodossa.",
   "emailErrorText": "Sähköpostiosoitteen muoto ei ole oikea.",
+  "valuesMustMatchErrorText": "Arvojen on vastattava toisiaan.",
   "equalErrorText": "Kentän on vastattava arvoa {value}.",
   "equalLengthErrorText": "Merkkijonon pituus on oltava {length}.",
   "integerErrorText": "Tarvitaan voimassa oleva kokonaisluku.",

@@ -3,6 +3,7 @@
   "creditCardErrorText": "इस फ़ील्ड में एक मान्य क्रेडिट कार्ड नंबर की आवश्यकता है।",
   "dateStringErrorText": "इस फ़ील्ड में एक मान्य तिथि स्ट्रिंग की आवश्यकता है।",
   "emailErrorText": "इस फ़ील्ड में एक मान्य ईमेल पता की आवश्यकता है।",
+  "valuesMustMatchErrorText": "मान मेल खाने चाहिए।",
   "equalErrorText": "इस फील्ड का मान {value} के बराबर होना चाहिए।",
   "equalLengthErrorText": "मान की लंबाई {length} के बराबर होनी चाहिए",
   "integerErrorText": "इस फ़ील्ड में एक मान्य पूर्णांक की आवश्यकता है।",

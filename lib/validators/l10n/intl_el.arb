@@ -3,6 +3,7 @@
   "creditCardErrorText": "Η τιμή πρέπει να είναι έγκυρη πιστωτική κάρτα.",
   "dateStringErrorText": "Η τιμή πρέπει να είναι έγκυρη ημερομηνία.",
   "emailErrorText": "Το πεδίο πρέπει να έχει μία έγκυρη διεύθυνση email.",
+  "valuesMustMatchErrorText": "Οι τιμές πρέπει να ταιριάζουν.",
   "equalErrorText": "Η τιμή πρέπει να είναι ίση με {value}.",
   "equalLengthErrorText": "Η τιμή πρέπει να έχει μήκος ίσο με {length}.",
   "integerErrorText": "Η τιμή πρέπει να είναι ακέραιος αριθμός.",

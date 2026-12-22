@@ -3,6 +3,7 @@
   "creditCardErrorText": "Ruangan ini memerlukan nombor kad kredit yang sah.",
   "dateStringErrorText": "Ruangan ini memerlukan rentetan tarikh yang sah.",
   "emailErrorText": "Ruangan ini memerlukan alamat e-mel yang sah.",
+  "valuesMustMatchErrorText": "Nilai mesti sepadan.",
   "equalErrorText": "Nilai ruangan ini wajib sama dengan {value}.",
   "equalLengthErrorText": "Nilai mesti mempunyai panjang yang sama dengan {length}.",
   "integerErrorText": "Ruangan ini memerlukan integer yang sah.",

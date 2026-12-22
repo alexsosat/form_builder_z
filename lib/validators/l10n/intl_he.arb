@@ -3,6 +3,7 @@
   "creditCardErrorText": "שדה זה דורש מספר כרטיס אשראי תקין.",
   "dateStringErrorText": "שדה זה דורש מחרוזת תאריך תקינה.",
   "emailErrorText": "שדה זה דורש כתובת דוא\"ל תקינה.",
+  "valuesMustMatchErrorText": "הערכים חייבים להתאים.",
   "equalErrorText": "ערך זה חייב להיות שווה ל {value}.",
   "equalLengthErrorText": "ערך זה חייב להיות באורך שווה ל {length}.",
   "integerErrorText": "שדה זה דורש מספר שלם תקין.",

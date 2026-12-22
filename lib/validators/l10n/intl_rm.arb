@@ -3,6 +3,7 @@
   "creditCardErrorText": "Quest champ dovra ina numra valida da carta da credit.",
   "dateStringErrorText": "Quest champ dovra ina chadaina da data valida.",
   "emailErrorText": "Quest champ dovra ina adressa d'e-mail valida.",
+  "valuesMustMatchErrorText": "Las valurs ston correspunder.",
   "equalErrorText": "La valur da quest champ sto esser eguala a {value}.",
   "equalLengthErrorText": "La valur sto avair ina lunghezza eguala a {length}.",
   "integerErrorText": "Quest champ dovra in entir valid.",

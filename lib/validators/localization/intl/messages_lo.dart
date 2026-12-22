@@ -277,6 +277,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "ຄ່າໃນຟອມນີ້ຕ້ອງແມ່ນ UUID ທີ່ຖືກຕ້ອງ.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "ຄ່າຕ້ອງກົງກັນ.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "ຄ່າຕ້ອງເປັນ VIN ທີ່ຖືກຕ້ອງ.",
     ),

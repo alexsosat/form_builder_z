@@ -290,6 +290,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Este campo requer um UUID válido.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Os valores devem coincidir.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "O valor deve ser um VIN válido.",
     ),

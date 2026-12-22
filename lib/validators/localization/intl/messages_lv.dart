@@ -291,6 +291,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Vērtībai jābūt derīgam UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Vērtībām ir jāsakrīt.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Vērtībai jābūt derīgam VIN.",
     ),

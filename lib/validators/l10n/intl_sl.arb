@@ -3,6 +3,7 @@
   "creditCardErrorText": "Vnesite veljavno številko kreditne kartice.",
   "dateStringErrorText": "Vnesite veljaven datum.",
   "emailErrorText": "Vnesite veljaven e-mail naslov.",
+  "valuesMustMatchErrorText": "Vrednosti se morajo ujemati.",
   "equalErrorText": "Vrednost mora biti enaka {value}.",
   "equalLengthErrorText": "Besedilo mora biti dolgo {length} znakov.",
   "integerErrorText": "Vnesite celo število.",

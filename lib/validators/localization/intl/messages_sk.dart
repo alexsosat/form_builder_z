@@ -287,6 +287,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Toto pole vyžaduje platné UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Hodnoty sa musia zhodovať.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Hodnota musí byť platné číslo VIN.",
     ),

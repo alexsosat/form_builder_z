@@ -3,6 +3,7 @@
   "creditCardErrorText": "A megadott érték nem egy érvényes bankkártya szám.",
   "dateStringErrorText": "Ennek a mezőnek dátumnak kell lennie.",
   "emailErrorText": "A megadott érték nem egy érvényes email cím.",
+  "valuesMustMatchErrorText": "Az értékeknek meg kell egyezniük.",
   "equalErrorText": "Ennek a mezőértéknek meg kell egyeznie {value}.",
   "equalLengthErrorText": "Az értéknek hosszúnak kell lennie {length}.",
   "integerErrorText": "Ez a mező érvényes egész számot igényel.",

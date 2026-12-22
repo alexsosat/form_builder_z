@@ -3,6 +3,7 @@
   "creditCardErrorText": "Ce champ nécessite un numéro de carte de crédit valide.",
   "dateStringErrorText": "Ce champ nécessite une chaîne de date valide.",
   "emailErrorText": "Ce champ nécessite une adresse e-mail valide.",
+  "valuesMustMatchErrorText": "Les valeurs doivent correspondre.",
   "equalErrorText": "Cette valeur de champ doit être égale à {value}.",
   "equalLengthErrorText": "La valeur doit avoir une longueur égale à {length}.",
   "integerErrorText": "Ce champ nécessite un entier valide.",

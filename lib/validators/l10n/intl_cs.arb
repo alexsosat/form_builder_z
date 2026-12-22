@@ -3,6 +3,7 @@
   "creditCardErrorText": "Pole vyžaduje platné číslo kreditní karty.",
   "dateStringErrorText": "Pole vyžaduje platný zápis data.",
   "emailErrorText": "Pole vyžaduje platnou e-mailovou adresu.",
+  "valuesMustMatchErrorText": "Hodnoty se musí shodovat.",
   "equalErrorText": "Hodnota se musí rovnat {value}.",
   "equalLengthErrorText": "Hodnota musí mít délku rovnu {length}.",
   "integerErrorText": "Hodnota musí být celé číslo.",

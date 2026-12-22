@@ -12,6 +12,10 @@ abstract class FormEntity with FormzMixin {
   /// Key to access the form state
   final GlobalKey<FormBuilderState>? formKey;
 
+  // shortcut: direct field invalidations with identical text and value are
+  // indistinguishable, use explicit ownership when Form Builder exposes it.
+  static final _modelFieldErrors = Expando<({Object? value, String text})>();
+
   /// Returns the inputs that are part of the form.
   @override
   List<InputEntity> get inputs;
@@ -38,54 +42,75 @@ abstract class FormEntity with FormzMixin {
 
   /// Sets an error on the input's registered field, if it is mounted.
   void invalidate(InputEntity input, String errorText) {
-    formKey?.currentState?.fields[input.field]?.invalidate(errorText);
+    final field = formKey?.currentState?.fields[input.field];
+    if (field == null) return;
+    _modelFieldErrors[field] = null;
+    field.invalidate(errorText);
   }
 
   /// Validates the form
   ///
   /// returns true if the form is valid.
   bool validate() {
-    if (!isValid) {
-      if (formKey == null || formKey!.currentState == null) return false;
+    final valid = isValid;
+    final fields = formKey?.currentState?.fields;
+    if (fields == null) return valid;
 
-      for (var error in errors!.entries) {
-        if (error.value == null) continue;
+    final modelErrors = valid ? null : errors;
+    for (final entry in fields.entries) {
+      final field = entry.value;
+      final error = modelErrors?[entry.key];
+      final previous = _modelFieldErrors[field];
+      if (error == null && previous == null) continue;
 
-        formKey!.currentState?.fields[error.key]?.invalidate(
-          error.value!,
-          shouldAutoScrollWhenFocus: true,
-        );
+      field.validate(focusOnInvalid: false);
+      if (previous != null) {
+        if (previous.value != field.value) {
+          _modelFieldErrors[field] = null;
+        } else if (!field.valueHasError) {
+          // Widget validator errors can mask custom errors. Only clear a
+          // visible error that still matches the one we installed.
+          if (field.errorText == previous.text && error != previous.text) {
+            field.validate(clearCustomError: true, focusOnInvalid: false);
+          }
+          if (field.errorText != previous.text) _modelFieldErrors[field] = null;
+        }
       }
 
-      return false;
+      if (error != null && !field.hasError) {
+        _modelFieldErrors[field] = (value: field.value, text: error);
+        field.invalidate(error, shouldAutoScrollWhenFocus: true);
+      }
     }
 
-    return true;
+    return valid;
   }
 
   /// Validates the form and returns true if the form is valid.
   ///
   /// If the [fields] parameter is provided, it will validate the form with the
-  /// provided fields. Otherwise, it will validate the form with the current
-  /// form key value.
+  /// provided fields using model validation. Otherwise, it will validate both
+  /// the model and the registered fields using the current form key value.
   ///
   /// Throws an exception if the form key or fields value is not provided.
   bool saveAndValidate([Map<String, dynamic>? fields]) {
     if (fields != null) {
       save(fields);
-    } else if (formKey != null && formKey!.currentState != null) {
-      final form = formKey!.currentState!
-        ..save()
-        ..validate();
+      return validate();
+    }
 
-      save(form.value);
-    } else {
+    final form = formKey?.currentState;
+    if (form == null) {
       throw Exception(
         "Form key or fields value is required to validate the form",
       );
     }
 
-    return validate();
+    form.save();
+    save(form.value);
+    final modelValid = validate();
+    final widgetsValid = form.validate();
+    return widgetsValid && modelValid;
   }
 
   /// Returns the form message errors for each input.

@@ -117,6 +117,7 @@ class ContactFormWidget extends FormWidget<ContactForm> {
   const ContactFormWidget({
     super.key,
     required ContactForm form,
+    super.initialValue,
     super.onSubmit,
     super.onFailure,
     super.onChanged,
@@ -163,11 +164,36 @@ class _ContactPageState extends State<ContactPage> {
 
 The widget creates the `FormBuilder`, registered controls, and optional submit
 button. Editing a field calls your existing `save()` with a complete typed map.
-Mounting leaves inputs pure unless debug dummy values are applied. Widget
-validation always resolves current model inputs, including their replacements
-after saving.
+Mounting leaves inputs pure unless an `initialValue` map or debug dummy values
+are applied. Widget validation always resolves current model inputs, including
+their replacements after saving.
 
 #### Initial values
+
+Pass a map to `FormWidget.initialValue` to populate an existing form model when
+mounting it. Expose `super.initialValue` in your widget subclass constructor.
+
+```dart
+ContactFormWidget(
+  form: form,
+  initialValue: {
+    'name': 'Alex',
+    'email': 'alex@example.com',
+  },
+)
+```
+
+Keys must match model input names and values must use their model types (for
+example, `150.75` for a `DoubleInput`). The map overrides existing model values,
+including explicit `null` where the model supports it. Omitted fields retain
+their model values. A nonempty map skips debug dummy values and calls the
+existing `form.save()` once with the complete merged map. Inputs become dirty
+according to the model's `save()` implementation, including omitted inputs if
+the model marks them dirty. Initialization does not invoke `onChanged`.
+
+The map is applied on mount and when binding a different form instance. Changes
+to the map during ordinary rebuilds of the same form are ignored. An omitted or
+empty map retains existing initialization behavior.
 
 Every input's `.pure()` constructor accepts an optional `value`. Set it in the
 model before mounting the form; generated fields display it without marking the

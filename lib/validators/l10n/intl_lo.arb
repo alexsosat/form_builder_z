@@ -3,6 +3,7 @@
   "creditCardErrorText": "ຄ່າໃນຟອມນີ້ຕ້ອງຢູ່ໃນຮູບແບບຂອງເລກບັດເຄຣດິດ.",
   "dateStringErrorText": "ຄ່າໃນຟອມນີ້ຕ້ອງຢູ່ໃນຮູບແບບຂອງວັນທີ.",
   "emailErrorText": "ຄ່າໃນຟອມນີ້ຕ້ອງຢູ່ໃນຮູບແບບຂອງອີເມວ.",
+  "valuesMustMatchErrorText": "ຄ່າຕ້ອງກົງກັນ.",
   "equalErrorText": "ຄ່າໃນຟອມນີ້ຕ້ອງເທົ່າກັບ {value}.",
   "equalLengthErrorText": "ມູນຄ່າຕ້ອງມີຄວາມຍາວເທົ່າກັບ {length}.",
   "integerErrorText": "ຄ່າທີ່ປ້ອນໃສ່ຕ້ອງເປັນໂຕເລກຖ້ວນເທົ່ານັ້ນ.",

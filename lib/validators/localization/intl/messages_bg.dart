@@ -293,6 +293,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Това поле изисква валиден UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Стойностите трябва да съвпадат.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Стойността трябва да бъде валиден VIN.",
     ),

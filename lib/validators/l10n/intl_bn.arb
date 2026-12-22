@@ -3,6 +3,7 @@
   "creditCardErrorText": "বৈধ ক্রেডিট কার্ড নম্বর প্রয়োজন।",
   "dateStringErrorText": "একটি বৈধ তারিখ প্রয়োজন।",
   "emailErrorText": "একটি বৈধ ইমেল আইডি প্রয়োজন।",
+  "valuesMustMatchErrorText": "মানগুলো মিলতে হবে।",
   "equalErrorText": "মান {value} সমান হতে হবে।",
   "equalLengthErrorText": "মানটির দৈর্ঘ্য {length} সমান হতে হবে।",
   "integerErrorText": "মান অবশ্যই একটি পূর্ণসংখ্যা হতে হবে।",

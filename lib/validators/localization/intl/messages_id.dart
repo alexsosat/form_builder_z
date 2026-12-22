@@ -275,6 +275,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nilai harus berupa nama pengguna yang valid.",
     ),
     "uuidErrorText": MessageLookupByLibrary.simpleMessage("UUID tidak valid."),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Nilai harus cocok.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Nilai harus berupa VIN yang valid.",
     ),

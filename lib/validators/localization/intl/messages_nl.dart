@@ -290,6 +290,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Een geldige UUID is vereist.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "De waarden moeten overeenkomen.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Waarde moet een geldig VIN zijn.",
     ),

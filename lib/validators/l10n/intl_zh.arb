@@ -3,6 +3,7 @@
   "creditCardErrorText": "该字段必须是有效的信用卡号。",
   "dateStringErrorText": "该字段必须是有效的时间日期。",
   "emailErrorText": "该字段必须是有效的电子邮件地址。",
+  "valuesMustMatchErrorText": "值必须一致。",
   "equalErrorText": "该字段必须等于 {value}。",
   "equalLengthErrorText": "该字段的长度必须等于 {length}。",
   "integerErrorText": "该字段必须是整数。",

@@ -192,6 +192,7 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("用户名不能包含下划线。"),
     "usernameErrorText": MessageLookupByLibrary.simpleMessage("值必须是有效的用户名。"),
     "uuidErrorText": MessageLookupByLibrary.simpleMessage("该字段必须是有效的 UUID。"),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage("值必须一致。"),
     "vinErrorText": MessageLookupByLibrary.simpleMessage("值必须是有效的车辆识别码（VIN）。"),
     "zipCodeErrorText": MessageLookupByLibrary.simpleMessage("值必须是一个有效的邮政编码。"),
   };

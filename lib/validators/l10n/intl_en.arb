@@ -3,6 +3,7 @@
   "creditCardErrorText": "This field requires a valid credit card number.",
   "dateStringErrorText": "This field requires a valid date string.",
   "emailErrorText": "This field requires a valid email address.",
+  "valuesMustMatchErrorText": "Values must match.",
   "equalErrorText": "This field value must be equal to {value}.",
   "@equalErrorText": {
     "placeholders": {

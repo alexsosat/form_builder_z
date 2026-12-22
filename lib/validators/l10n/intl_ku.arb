@@ -3,6 +3,7 @@
   "creditCardErrorText": "ئەم خانە پێویستە ژمارەی کارتی کرێدیتێکی دروست هەبێت.",
   "dateStringErrorText": "ئەم خانە پێویستە دەستپێکی بەروارێکی دروست هەبێت.",
   "emailErrorText": "ئەم خانە پێویستە ناونیشانی ئیمەیڵێکی دروست هەبێت.",
+  "valuesMustMatchErrorText": "Divê nirx bi hev re li hev bikin.",
   "equalErrorText": "نرخی ئەم خانەیە دەبێت یەکسان بە {value}.",
   "equalLengthErrorText": "نرخ دەبێت درێژایی هەبێت یەکسان بە {length}",
   "integerErrorText": "ئەم خانە پێویستە ژمارەی تەواوێکی دروست هەبێت.",

@@ -293,6 +293,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Η τιμή πρέπει να είναι έγκυρο UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Οι τιμές πρέπει να ταιριάζουν.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Η τιμή πρέπει να είναι ένας έγκυρος αριθμός VIN.",
     ),

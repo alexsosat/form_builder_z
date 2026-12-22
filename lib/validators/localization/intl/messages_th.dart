@@ -276,6 +276,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "ข้อมูลนี้ต้องเป็น UUID ที่ถูกต้อง",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "ค่าต้องตรงกัน",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "ค่าต้องเป็นหมายเลข VIN ที่ถูกต้อง",
     ),

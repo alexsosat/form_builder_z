@@ -288,6 +288,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "ველი უნდა იყოს მოქმედი UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "მნიშვნელობები უნდა ემთხვეოდეს ერთმანეთს.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "მნიშვნელობა უნდა იყოს მოქმედი VIN.",
     ),

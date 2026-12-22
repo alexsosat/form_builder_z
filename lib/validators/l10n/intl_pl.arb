@@ -3,6 +3,7 @@
   "creditCardErrorText": "To pole wymaga podania ważnego numeru karty kredytowej.",
   "dateStringErrorText": "To pole wymaga prawidłowej daty.",
   "emailErrorText": "To pole wymaga prawidłowego adresu e-mail.",
+  "valuesMustMatchErrorText": "Wartości muszą być zgodne.",
   "equalErrorText": "Wartość tego pola musi wynosić {value}.",
   "equalLengthErrorText": "Wartość musi mieć długość równą {length}.",
   "integerErrorText": "Wartość musi być liczbą całkowitą.",

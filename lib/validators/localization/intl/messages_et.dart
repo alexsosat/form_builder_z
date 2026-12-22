@@ -289,6 +289,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "See väli nõuab kehtivat UUID-d.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Väärtused peavad kattuma.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Väärtus peab olema kehtiv VIN.",
     ),

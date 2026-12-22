@@ -3,6 +3,7 @@
   "creditCardErrorText": "Sehemu hii inahitaji nambari halali ya kadi ya mkopo.",
   "dateStringErrorText": "Sehemu hii inahitaji mfuatano halali wa tarehe.",
   "emailErrorText": "Sehemu hii inahitaji barua pepe halali.",
+  "valuesMustMatchErrorText": "Thamani lazima zilingane.",
   "equalErrorText": "Thamani ya sehemu hii lazima iwe sawa na {value}.",
   "equalLengthErrorText": "Thamani lazima iwe na urefu sawa na {length}.",
   "integerErrorText": "Sehemu hii inahitaji nambari kamili halali.",

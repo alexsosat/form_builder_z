@@ -296,6 +296,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Kjo fushë kërkon një UUID të vlefshëm.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Vlerat duhet të përputhen.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Vlera duhet të jetë një VIN i vlefshëm.",
     ),

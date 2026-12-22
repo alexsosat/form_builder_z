@@ -34,6 +34,7 @@ class ConditionalFormWidget extends FormWidget<ConditionalForm> {
   const ConditionalFormWidget({
     super.key,
     required super.form,
+    super.initialValue,
     this.locked = false,
     super.onSubmit,
     super.onChanged,

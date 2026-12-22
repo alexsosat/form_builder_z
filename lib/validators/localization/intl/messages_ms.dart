@@ -292,6 +292,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Ruangan ini memerlukan UUID yang sah.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Nilai mesti sepadan.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Nilai mesti nombor VIN yang sah.",
     ),

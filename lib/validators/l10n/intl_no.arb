@@ -3,6 +3,7 @@
   "creditCardErrorText": "Dette feltet krever et gyldig kredittkortnummer.",
   "dateStringErrorText": "Dette feltet krever en gyldig dato.",
   "emailErrorText": "Dette feltet krever en gyldig e-postadresse.",
+  "valuesMustMatchErrorText": "Verdiene må samsvare.",
   "equalErrorText": "Verdien i dette feltet må være lik {value}.",
   "equalLengthErrorText": "Verdien må ha lengden {length}.",
   "integerErrorText": "Verdien må være et heltall.",

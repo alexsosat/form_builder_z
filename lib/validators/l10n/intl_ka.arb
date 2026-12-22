@@ -3,6 +3,7 @@
   "creditCardErrorText": "ველის მნიშვნელობა უნდა იყოს საკრედიტო ბარათის ნომერი.",
   "dateStringErrorText": "ველი უნდა იყოს თარიღი.",
   "emailErrorText": "ველი უნდა იყოს email მისამართი.",
+  "valuesMustMatchErrorText": "მნიშვნელობები უნდა ემთხვეოდეს ერთმანეთს.",
   "equalErrorText": "ველის მნიშვნელობა უნდა იყოს ტოლი {value}.",
   "equalLengthErrorText": "მნიშვნელობას უნდა ჰქონდეს სიგრძე, რომელიც ტოლი უნდა იყოს {length}.",
   "integerErrorText": "ველი უნდა იყოს მთელი რიცხვი.",

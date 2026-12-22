@@ -3,6 +3,7 @@
   "creditCardErrorText": "此欄位需要有效的信用卡號碼。",
   "dateStringErrorText": "此欄位需要有效的日期字符串。",
   "emailErrorText": "此欄位需要有效的電子郵件地址。",
+  "valuesMustMatchErrorText": "值必須一致。",
   "equalErrorText": "此欄位必須與 {value} 相符",
   "equalLengthErrorText": "值必須具有等於 {length} 的長度",
   "integerErrorText": "此欄位需要有效的整數。",

@@ -23,6 +23,9 @@ class InputEntity<T> extends FormzInput<T?, String> {
   /// Active validators for the input
   final List<BaseValidator<T?>> validators;
 
+  /// Whether a value has the model type accepted by this input.
+  bool acceptsValue(Object? value) => value is T?;
+
   /// Function to set the value of the input and return a new instance of
   /// the input, setting the isPure flag to false
   InputEntity<T> dirty({

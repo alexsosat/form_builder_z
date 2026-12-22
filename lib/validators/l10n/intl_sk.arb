@@ -3,6 +3,7 @@
   "creditCardErrorText": "Toto pole vyžaduje platné číslo platobnej karty.",
   "dateStringErrorText": "Toto pole vyžaduje platný dátum.",
   "emailErrorText": "Toto pole vyžaduje platnú emailovú adresu.",
+  "valuesMustMatchErrorText": "Hodnoty sa musia zhodovať.",
   "equalErrorText": "Hodnota tohto poľa musí byť {value}.",
   "equalLengthErrorText": "Hodnota musí mať dĺžku rovnú {length}.",
   "integerErrorText": "Hodnota musí byť celé číslo.",

@@ -290,6 +290,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "मान को एक मान्य UUID होना चाहिए।",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "मान मेल खाने चाहिए।",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "मान मान्य VIN होना चाहिए।",
     ),

@@ -115,6 +115,7 @@ class TestFormWidget extends FormWidget {
     super.key,
     required super.form,
     required this.declarations,
+    super.initialValue,
     super.layoutBuilder,
     super.onSubmit,
     super.onFailure,

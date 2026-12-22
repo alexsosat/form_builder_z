@@ -1,6 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import 'intl/messages_all.dart';
 
 // **************************************************************************
@@ -82,6 +83,16 @@ class FormBuilderZLocalizations {
     return Intl.message(
       'Este campo requiere una dirección de correo electrónico válida.',
       name: 'emailErrorText',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Los valores deben coincidir.`
+  String get valuesMustMatchErrorText {
+    return Intl.message(
+      'Los valores deben coincidir.',
+      name: 'valuesMustMatchErrorText',
       desc: '',
       args: [],
     );

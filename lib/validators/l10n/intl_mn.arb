@@ -3,6 +3,7 @@
   "creditCardErrorText": "Картын дугаар алдаатай байна.",
   "dateStringErrorText": "Огнооны загварт таарахгүй байна.",
   "emailErrorText": "И-мэйл хаяг алдаатай байна.",
+  "valuesMustMatchErrorText": "Утгууд таарах ёстой.",
   "equalErrorText": "{value}-тэй тэнцүү утга оруулна уу.",
   "equalLengthErrorText": "{length}-тэй тэнцүү урттай утга оруулна уу.",
   "integerErrorText": "Бүхэл тоон утга оруулна уу.",

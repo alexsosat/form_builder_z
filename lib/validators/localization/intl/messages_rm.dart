@@ -298,6 +298,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "La valur sto esser in UUID valid.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Las valurs ston correspunder.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "La valur sto esser ina numra VIN valida.",
     ),

@@ -3,6 +3,7 @@
   "creditCardErrorText": "Detta fält kräver ett giltigt kreditkortsnummer.",
   "dateStringErrorText": "Detta fält kräver ett giltigt datum.",
   "emailErrorText": "Detta fält kräver en giltig e-postadress.",
+  "valuesMustMatchErrorText": "Värdena måste stämma överens.",
   "equalErrorText": "Detta fältvärde måste vara lika med {value}.",
   "equalLengthErrorText": "Värdet måste ha en längd lika med {length}.",
   "integerErrorText": "Värdet måste vara ett heltal.",

@@ -247,6 +247,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "값이 유효한 사용자 이름이어야 합니다.",
     ),
     "uuidErrorText": MessageLookupByLibrary.simpleMessage("유효한 UUID를 입력해 주세요."),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "값이 일치해야 합니다.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage("값은 유효한 VIN이어야 합니다."),
     "zipCodeErrorText": MessageLookupByLibrary.simpleMessage(
       "값은 유효한 우편번호여야 합니다.",

@@ -290,6 +290,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Vaaditaan oikean muotoinen UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Arvojen on vastattava toisiaan.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Arvon on oltava kelvollinen VIN.",
     ),

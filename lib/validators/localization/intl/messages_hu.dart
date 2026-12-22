@@ -291,6 +291,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Ez a mező érvényes UUID-t igényel.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Az értékeknek meg kell egyezniük.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Az értéknek egy érvényes járműazonosító számnak kell lennie.",
     ),

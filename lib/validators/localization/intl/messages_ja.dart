@@ -240,6 +240,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "値は有効なユーザー名でなければなりません。",
     ),
     "uuidErrorText": MessageLookupByLibrary.simpleMessage("有効なUUIDを入力してください。"),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "値が一致している必要があります。",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage("値は有効なVINでなければなりません。"),
     "zipCodeErrorText": MessageLookupByLibrary.simpleMessage(
       "値は有効な郵便番号である必要があります。",

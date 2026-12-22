@@ -3,6 +3,7 @@
   "creditCardErrorText": "Това поле изисква валиден номер на кредитна карта.",
   "dateStringErrorText": "Това поле изисква валиден низ за дата.",
   "emailErrorText": "Това поле изисква валиден имейл адрес.",
+  "valuesMustMatchErrorText": "Стойностите трябва да съвпадат.",
   "equalErrorText": "Стойността на това поле трябва да е равна на {value}.",
   "equalLengthErrorText": "Стойността трябва да има дължина, равна на {length}",
   "integerErrorText": "Това поле изисква валидно цяло число.",

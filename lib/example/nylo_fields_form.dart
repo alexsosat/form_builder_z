@@ -122,6 +122,7 @@ class NyloFieldsFormWidget extends FormWidget<NyloFieldsForm> {
   const NyloFieldsFormWidget({
     super.key,
     required super.form,
+    super.initialValue,
     super.onSubmit,
     super.onFailure,
     super.onChanged,

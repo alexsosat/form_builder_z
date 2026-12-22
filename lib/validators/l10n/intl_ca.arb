@@ -3,6 +3,7 @@
   "creditCardErrorText": "Aquest camp requereix un número de targeta de crèdit vàlid.",
   "dateStringErrorText": "Aquest camp requereix una cadena de data vàlida.",
   "emailErrorText": "Aquest camp requereix una adreça de correu electrònic vàlida.",
+  "valuesMustMatchErrorText": "Els valors han de coincidir.",
   "equalErrorText": "Aquest valor de camp ha de ser igual a {value}.",
   "equalLengthErrorText": "El valor ha de tenir una longitud igual a {length}.",
   "integerErrorText": "Aquest camp requereix un nombre enter vàlid.",

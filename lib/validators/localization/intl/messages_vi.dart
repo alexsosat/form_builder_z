@@ -284,6 +284,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uuidErrorText": MessageLookupByLibrary.simpleMessage(
       "Yêu cầu nhập đúng UUID.",
     ),
+    "valuesMustMatchErrorText": MessageLookupByLibrary.simpleMessage(
+      "Các giá trị phải khớp.",
+    ),
     "vinErrorText": MessageLookupByLibrary.simpleMessage(
       "Giá trị phải là số VIN hợp lệ.",
     ),

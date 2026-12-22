@@ -3,6 +3,7 @@
   "creditCardErrorText": "Значение поля должно быть номером кредитной карты.",
   "dateStringErrorText": "Поле должно быть датой.",
   "emailErrorText": "Поле должно быть email адресом.",
+  "valuesMustMatchErrorText": "Значения должны совпадать.",
   "equalErrorText": "Значение поля должно быть равно {value}.",
   "equalLengthErrorText": "Значение должно иметь длину, равную {length}.",
   "integerErrorText": "Поле должно быть целым числом.",
