@@ -22,7 +22,9 @@ export 'package:selector_plus/selector_plus.dart'
         SelectorPlusCompareFn,
         SelectorPlusFilterFn,
         SelectorPlusItemAsString,
-        SelectorPlusOnFind;
+        SelectorPlusOnFind,
+        DialogProps,
+        TextFieldProps;
 
 export 'fields/field.dart';
 export 'fields/label_props.dart';

@@ -1,3 +1,8 @@
+## 0.2.8
+
+* Export `TextFieldProps` from `package:form_builder_z/form_builder_z.dart` so callers
+  can configure TextField properties through the form builder package import.
+
 ## 0.2.7
 
 * Add `FormWidget.initialValue` to initialize typed model values and generated
