@@ -513,9 +513,9 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
       if (picked.isEmpty || !isCurrent()) return;
       final maxBytes = widget.field.maxSize;
       if (maxBytes != null) {
-        for (final file in picked) {
-          final length = await _tryReadFileSize(file);
-          if (!isCurrent()) return;
+        final lengths = await Future.wait(picked.map(_tryReadFileSize));
+        if (!isCurrent()) return;
+        for (final length in lengths) {
           if (length == null) {
             state.invalidate('Unable to read image size', shouldFocus: false);
             return;
@@ -545,6 +545,7 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
     int index,
   ) {
     if (!_editable) return;
+    _pickRevision++;
     final current = state.value ?? const <XFile>[];
     if (index < 0 || index >= current.length) return;
     final next = List<XFile>.of(current)..removeAt(index);
@@ -555,6 +556,7 @@ class _ImagesFieldControlState extends State<_ImagesFieldControl> {
     FormBuilderFieldState<FormBuilderField<List<XFile>>, List<XFile>> state,
   ) {
     if (!_editable) return;
+    _pickRevision++;
     state.didChange(const <XFile>[]);
   }
 

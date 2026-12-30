@@ -38,7 +38,11 @@ extension FormFieldValidatorExtensions<T> on FormFieldValidator<T> {
 
   /// Logs the value during the validation process.
   FormFieldValidator<T> log({String Function(T? value)? log}) {
-    return FormBuilderValidators.log(log: log);
+    final logger = FormBuilderValidators.log<T>(log: log);
+    return (T? value) {
+      logger(value);
+      return this(value);
+    };
   }
 
   /// Overrides the error message of the current validator.

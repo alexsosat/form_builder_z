@@ -12,9 +12,17 @@ FileByteLength? cachedFileByteLength(Object file) => _lengths[file];
 
 FileByteLength fileByteLength(Object file) => _lengths[file] ??= switch (file) {
   XFile() => FileByteLength._(null, file.length),
-  PlatformFile() => FileByteLength._(file.lengthSync(), file.length),
+  PlatformFile() => FileByteLength._(_tryLengthSync(file), file.length),
   _ => throw ArgumentError.value(file, 'file', 'Unsupported file type'),
 };
+
+int? _tryLengthSync(PlatformFile file) {
+  try {
+    return file.lengthSync();
+  } catch (_) {
+    return null;
+  }
+}
 
 /// One asynchronous size lookup per file object, shared by fields and validators.
 class FileByteLength {

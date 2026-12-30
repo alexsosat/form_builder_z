@@ -32,13 +32,7 @@ abstract class FormEntity with FormzMixin {
   }
 
   /// Method that maps the form fields to the respective input values.
-  void save(Map<String, dynamic> fields) {
-    for (var input in inputs) {
-      input = input.dirty(
-        value: fields[input.field],
-      );
-    }
-  }
+  void save(Map<String, dynamic> fields);
 
   /// Sets an error on the input's registered field, if it is mounted.
   void invalidate(InputEntity input, String errorText) {
@@ -51,7 +45,9 @@ abstract class FormEntity with FormzMixin {
   /// Validates the form
   ///
   /// returns true if the form is valid.
-  bool validate() {
+  bool validate() => _validate(validateWidgets: true);
+
+  bool _validate({required bool validateWidgets}) {
     final valid = isValid;
     final fields = formKey?.currentState?.fields;
     if (fields == null) return valid;
@@ -63,7 +59,9 @@ abstract class FormEntity with FormzMixin {
       final previous = _modelFieldErrors[field];
       if (error == null && previous == null) continue;
 
-      field.validate(focusOnInvalid: false);
+      if (validateWidgets) {
+        field.validate(focusOnInvalid: false);
+      }
       if (previous != null) {
         if (previous.value != field.value) {
           _modelFieldErrors[field] = null;
@@ -108,8 +106,8 @@ abstract class FormEntity with FormzMixin {
 
     form.save();
     save(form.value);
-    final modelValid = validate();
     final widgetsValid = form.validate();
+    final modelValid = _validate(validateWidgets: false);
     return widgetsValid && modelValid;
   }
 

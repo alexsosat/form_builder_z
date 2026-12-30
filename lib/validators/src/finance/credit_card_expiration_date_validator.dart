@@ -22,11 +22,14 @@ class CreditCardExpirationDateValidator extends TranslatedValidator<String> {
     this.regex,
 
     /// {@macro base_validator_error_text}
-    super.errorText,
+    String? errorText,
 
     /// {@macro base_validator_null_check}
     super.checkNullOrEmpty,
-  });
+  }) : _customErrorText = errorText,
+       super(errorText: errorText);
+
+  final String? _customErrorText;
 
   /// Whether to check if the date is not expired.
   final bool checkForExpiration;
@@ -55,7 +58,8 @@ class CreditCardExpirationDateValidator extends TranslatedValidator<String> {
     }
 
     if (checkForExpiration && !isNotExpiredCreditCardDate(valueCandidate)) {
-      return errorText;
+      return _customErrorText ??
+          FormBuilderZLocalizations.current.creditCardExpiredErrorText;
     }
 
     return null;
@@ -69,23 +73,27 @@ class CreditCardExpirationDateValidator extends TranslatedValidator<String> {
     }
 
     // Extract month and year from the value
-    final List<int> parts = value.split('/').map(int.parse).toList();
-    final int month = parts[0];
-    final int year = parts[1];
+    final parts = _parseMonthYear(value);
+    if (parts == null) {
+      return false;
+    }
+    final (:month, :year) = parts;
 
     // Check for valid month (1-12)
     if (month < 1 || month > 12) {
       return false;
     }
 
-    return year > 0;
+    return year >= 0;
   }
 
   /// Check if the string is not an expired credit card date.
   bool isNotExpiredCreditCardDate(String value) {
-    final List<int> parts = value.split('/').map(int.parse).toList();
-    final int month = parts[0];
-    final int year = parts[1];
+    final parts = _parseMonthYear(value);
+    if (parts == null) {
+      return false;
+    }
+    final (:month, :year) = parts;
 
     final DateTime now = DateTime.now();
     final int currentYear = now.year % 100;
@@ -100,5 +108,14 @@ class CreditCardExpirationDateValidator extends TranslatedValidator<String> {
     }
 
     return true;
+  }
+
+  ({int month, int year})? _parseMonthYear(String value) {
+    final List<String> segments = value.split('/');
+    if (segments.length != 2) return null;
+    final int? month = int.tryParse(segments[0]);
+    final int? year = int.tryParse(segments[1]);
+    if (month == null || year == null) return null;
+    return (month: month, year: year);
   }
 }

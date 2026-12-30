@@ -25,11 +25,14 @@ class FileSizeValidator extends TranslatedValidator<Uint8List?> {
     this.base1024Conversion = true,
 
     /// {@macro base_validator_error_text}
-    super.errorText,
+    String? errorText,
 
     /// {@macro base_validator_null_check}
-    super.checkNullOrEmpty,
-  });
+    super.checkNullOrEmpty = false,
+  }) : _customErrorText = errorText,
+       super(errorText: errorText);
+
+  final String? _customErrorText;
 
   /// The maximum allowed file size in bytes.
   final int maxSize;
@@ -50,7 +53,11 @@ class FileSizeValidator extends TranslatedValidator<Uint8List?> {
     final int size = valueCandidate.lengthInBytes;
 
     if (size > maxSize) {
-      return errorText;
+      return _customErrorText ??
+          FormBuilderZLocalizations.current.fileSizeErrorText(
+            formatBytes(size),
+            formatBytes(maxSize),
+          );
     }
 
     return null;
@@ -73,7 +80,10 @@ class FileSizeValidator extends TranslatedValidator<Uint8List?> {
         ? <String>['B', 'KiB', 'MiB', 'GiB', 'TiB']
         : <String>['B', 'kB', 'MB', 'GB', 'TB'];
 
-    final int digitGroups = (log10(bytes) / log10(base)).floor();
+    final int digitGroups = (log10(bytes) / log10(base)).floor().clamp(
+      0,
+      units.length - 1,
+    );
     final double size = bytes / pow(base, digitGroups);
 
     return "${NumberFormat("#,##0.#").format(size)} ${units[digitGroups]}";

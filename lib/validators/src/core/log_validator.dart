@@ -19,8 +19,11 @@ class LogValidator<T> extends TranslatedValidator<T> {
     this.log,
 
     /// {@macro base_validator_error_text}
-    super.errorText,
-  }) : super(checkNullOrEmpty: false);
+    String? errorText,
+  }) : _customErrorText = errorText,
+       super(errorText: errorText, checkNullOrEmpty: false);
+
+  final String? _customErrorText;
 
   /// A custom logging function to log the value.
   final String Function(T? value)? log;
@@ -41,7 +44,7 @@ class LogValidator<T> extends TranslatedValidator<T> {
     } else if (valueCandidate != null) {
       debugPrint(valueCandidate.toString());
     } else {
-      debugPrint(errorText);
+      debugPrint(_customErrorText);
     }
     return null;
   }

@@ -35,7 +35,7 @@ class IbanValidator extends TranslatedValidator<String> {
   bool isIBAN(String value) {
     final String iban = value.replaceAll(' ', '').toUpperCase();
 
-    if (iban.length < 15) {
+    if (iban.length < 15 || !RegExp(r'^[A-Z0-9]+$').hasMatch(iban)) {
       return false;
     }
 

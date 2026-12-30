@@ -123,6 +123,7 @@ class CurrencyTextInputFormatter extends TextInputFormatter {
             : ' ';
     final normalized = value
         .trim()
+        .replaceAll(_format.symbols.GROUP_SEP, '')
         .replaceAll(group, '')
         .replaceAll('\u00a0', '')
         .replaceAll('\u202f', '')
